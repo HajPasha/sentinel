@@ -63,7 +63,7 @@ sentinel/
 ├── docs/
 ├── dist/
 │   └── sentinel.sh
-├── ARCHITECTURE.md
+├── architecture.md
 ├── README.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md

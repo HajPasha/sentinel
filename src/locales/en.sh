@@ -1,0 +1,38 @@
+# English strings for the terminal and plain-text views.
+usage() {
+    printf 'Sentinel %s | Read-only server overview\n' "$VERSION"
+    printf '%s\n' 'Usage: sentinel.sh [--info | --version | --help]' \
+        'Without options, open the interactive Whiptail menu.' \
+        'Use --info for plain text, including over a pipe.'
+}
+
+menu_labels() {
+    title="Sentinel $VERSION"
+    exit_label='Exit'
+    back_label='Back'
+    overview='System overview'
+    resources='Memory and disk'
+    readiness='Setup checks'
+    intro='Read-only preview'
+    small='Enlarge the terminal to 36 columns by 14 rows or use --info.'
+    missing='Whiptail is missing. Use --info or install it with sudo apt install whiptail.'
+    need_tty='Interactive mode needs a terminal. Use --info for plain text.'
+}
+
+overview_text() {
+    printf '%s\n' "Host: $host" "OS: $os" "Kernel: $kernel" "Architecture: $arch" \
+        "Virtualization: $virt" "CPU threads: $cpus" "Timezone: $zone"
+}
+
+resource_text() {
+    printf '%s\n' "RAM total: $ram MiB" "RAM available: $available MiB" \
+        "Swap total: $swap MiB" "Swap free: $swap_free MiB" \
+        "Root filesystem: $fs" "Root size: $disk MiB" "Root free: $free_disk MiB"
+}
+
+checks_text() {
+    printf '%s\n' "Target OS and CPU: $target" "Reboot marker: $reboot" \
+        "Swap active: $active" "Whiptail: $dialog_status" \
+        "SSH service: $ssh_state" "SSH socket: $socket_state" \
+        "UFW package: $ufw_status" "Docker client: $docker_status"
+}

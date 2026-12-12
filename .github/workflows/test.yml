@@ -1,0 +1,12 @@
+name: Check Sentinel
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck whiptail python3-pexpect
+      - run: PATH=/usr/bin:/bin bash tests/check.sh

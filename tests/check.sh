@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app=dist/sentinel.sh
+before=$(sha256sum "$app")
+bash scripts/build.sh
+[[ $(sha256sum "$app") == "$before" ]]
+for file in src/*.sh src/*/*.sh scripts/*.sh tests/*.sh "$app"; do
+    bash -n "$file"
+done
+shellcheck scripts/*.sh tests/*.sh "$app"
+[[ $("$app" --version) == "Sentinel $(cat VERSION)" ]]
+"$app" --help | grep -q -- '--info'
+info=$(bash <(cat "$app") --info)
+for label in 'OS:' 'RAM total:' 'Swap total:' 'Timezone:' 'Root free:' 'SSH service:'; do
+    grep -q "^$label" <<<"$info"
+done
+for args in '--invalid' '--info --version'; do
+    read -ra flags <<< "$args"
+    status=0
+    "$app" "${flags[@]}" 2>/dev/null || status=$?
+    [[ $status == 2 ]]
+done
+python3 tests/menu.py
+echo 'Checks passed'

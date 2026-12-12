@@ -4,7 +4,27 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **Project status — Design approved.** The first milestone is v0.1.0. There is no runnable release yet. Installation instructions will appear here once a standalone build has been tested.
+> **v0.1.0 · Read-only preview** — Inspect your server without sudo. This build makes no configuration changes and does not install packages. Guided setup, SSH changes and benchmarks are future milestones.
+
+## Try the preview
+
+Download the standalone script, inspect it and run the plain-text report as your regular user. The link tracks the development branch.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/main/dist/sentinel.sh -o sentinel.sh
+less sentinel.sh
+bash sentinel.sh --info
+```
+
+For the interactive menu, run `bash sentinel.sh` in a terminal with Whiptail installed. If needed, install the optional interface with `sudo apt install whiptail`. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
+
+| View | What it shows |
+| --- | --- |
+| System overview | Hostname, OS, kernel, CPU, virtualization and timezone |
+| Memory and disk | Total and available RAM, swap and root filesystem space |
+| Setup checks | Platform target, reboot marker, SSH service and socket, UFW package and Docker client |
+
+An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
 
 ## What a guided session will look like
 
@@ -28,7 +48,7 @@ Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a r
 | Diagnostics | Optional CPU, RAM, disk, bandwidth, latency and DNS tests with resource warnings |
 | Automation | Dry runs and unattended operation from a validated INI file |
 
-The interface will use keyboard-driven Whiptail dialogs with a dark background and cyan and green accents. English comes first, with messages kept separate for future translations.
+The interface uses keyboard-driven Whiptail dialogs with a dark background and cyan and green accents. English is the first interface language.
 
 ## Target platforms
 
@@ -36,7 +56,9 @@ Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. Th
 
 ## Development
 
-The [architecture and roadmap](ARCHITECTURE.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
+The [architecture and roadmap](architecture.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
+
+Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes.
 
 Feedback on the design is welcome. When sharing a terminal transcript, remove credentials, recovery codes, addresses and host identifiers. Report security issues privately to the maintainer.
 
@@ -46,7 +68,7 @@ Created and maintained by **[Pasha](https://github.com/HajPasha)**.
 
 Thanks to the authors and contributors of [OPIran VPS-Optimizer](https://github.com/opiran-club/VPS-Optimizer) for inspiring the guided workflow and individual maintenance menus. Thanks also to the Debian and Ubuntu communities and the maintainers of Whiptail, OpenSSH, UFW, Fail2Ban and Lynis.
 
-OpenAI’s ChatGPT (Codex) assisted with the project design and documentation.
+OpenAI’s ChatGPT (Codex) assisted with design, documentation, implementation and testing.
 
 ## License
 
