@@ -13,7 +13,7 @@
 
 ## Start a trial
 
-Choose **SSH trial**, the administrator, authentication method and desired port. The least disruptive first test keeps the current port. If you change ports, open the destination in any provider firewall first. You can leave UFW unchanged or allow the new TCP port globally when UFW is active. Existing UFW rules are retained. Review the old port's firewall rules after success.
+Choose **SSH trial**, the administrator, authentication method and desired port. The least disruptive first test keeps the current port. If you change ports, open the destination in any provider firewall first. You can leave UFW unchanged or allow the new TCP port globally when UFW is active. Existing UFW rules are retained. Review the old port's firewall rules after success. Reapply [the Fail2Ban SSH jail](security.md) to pick up the new port. Finish any pending firewall trial first.
 
 **Key + TOTP + PAM** additionally requires a synchronized clock, a working local PAM password and an authenticator app. Enrollment runs as the selected user. Record recovery codes offline on a private terminal. Do not record the enrollment screen. Existing enrollment is reused. The trial adds an account-specific OTP check to the SSH PAM stack and keeps normal PAM authentication. Other users do not enroll. This preview will not remove or transfer managed MFA.
 

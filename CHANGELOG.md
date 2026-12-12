@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 · Preview
+
+- Added `--firewall` for UFW activation, IP and CIDR rules, Docker publication checks and timed trials with fresh SSH confirmation.
+- Added `--fail2ban` for a journal-backed SSH jail with configurable retry limits, ban duration and trusted addresses.
+- Added `--security` for AppArmor and service status, a reviewed kernel baseline, daily unattended upgrades and an update simulation.
+- Added shared access locking, a warning for SSH jail port mismatches and [recovery instructions](docs/security.md).
+- Added private namespace tests for live UFW and Fail2Ban plus a fixture for kernel write failure and recovery.
+
 ## 0.4.0 · Preview
 
 - Added `--ssh` and menu entry 8 for local sudo accounts, public key installation and SSH access trials.

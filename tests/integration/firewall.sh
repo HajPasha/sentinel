@@ -28,8 +28,14 @@ guard() {
     [[ -s $helper ]]
     sed '/^fw_resume [a-z]/i fresh_ssh_login() { :; }\nsystemctl() { :; }' "$helper" | bash
 }
+# Run the exported function bundle, keeping scheduling inside this fixture.
+admin_run() {
+    local code=$3
+    shift 4
+    /bin/bash -c "$(declare -f systemctl systemd-run)"$'\n'"$code" fixture "$@"
+}
 test_fw() {
-    (fw_begin 2222 "$@")
+    fw_start 2222 "$@"
     ufw status numbered
 }
 [[ $(fw_state) == inactive ]]

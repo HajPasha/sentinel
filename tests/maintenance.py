@@ -7,6 +7,8 @@ import tempfile
 
 modules = """
 source src/core/changes.sh
+source src/core/protection.sh
+source src/modules/security.sh
 source src/modules/mirrors.sh
 source src/modules/dns.sh
 source src/modules/swap.sh
@@ -28,7 +30,16 @@ apt-get() { [[ $FAIL != apt ]]; }
 resolved_stub() { return 0; }
 resolvectl() { echo 'Global: 1.1.1.1'; }
 timeout() { [[ $FAIL != lookup ]]; }
-sysctl() { if [[ $1 == -n ]]; then cat "$ROOT/value"; else echo "${2#*=}" > "$ROOT/value"; fi; }
+sysctl() {
+    local key=${2%%=*}
+    if [[ $key == vm.swappiness ]]; then key=value; fi
+    if [[ $1 == -n ]]; then
+        [[ -s $ROOT/$key ]] && cat "$ROOT/$key"
+    else
+        if [[ $FAIL == denied && $2 == kernel.dmesg_restrict=1 ]]; then return 1; fi
+        echo "${2#*=}" > "$ROOT/$key"
+    fi
+}
 '''
 
 
@@ -71,6 +82,19 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / "value").write_text("60\n")
     transaction("tuning", "20")
     assert (root / "value").read_text() == "20\n"
+    kptr = root / "kernel.kptr_restrict"
+    dmesg = root / "kernel.dmesg_restrict"
+    kernel = root / "etc/sysctl.d/99-zz-sentinel-security.conf"
+    for flag in (kptr, dmesg):
+        flag.write_text("0\n")
+    plan = "kernel.kptr_restrict 0 2\nkernel.dmesg_restrict 0 1"
+    transaction("kernel", plan, fail="denied")
+    assert not kernel.exists() and kptr.read_text() == "0\n"
+    transaction("kernel", plan)
+    assert kptr.read_text() == "2\n" and dmesg.read_text() == "1\n"
+    saved = kernel.read_bytes()
+    transaction("kernel", plan, fail="stale")
+    assert kernel.read_bytes() == saved
     dns = root / "etc/systemd/resolved.conf.d/90-sentinel.conf"
     transaction("resolver", "1.1.1.1", fail="lookup")
     assert not dns.exists()
@@ -97,4 +121,4 @@ with tempfile.TemporaryDirectory() as tmp:
     assert legacy.read_text() == f"deb [arch=amd64] {url} noble main\n" + security
     assert untouched.read_text() == old
 
-print("Swap lifecycle, rollback, DNS, Deb822 and legacy APT transaction tests passed")
+print("Kernel, swap lifecycle, rollback, DNS, Deb822 and legacy APT transaction tests passed")

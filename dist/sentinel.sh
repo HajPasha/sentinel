@@ -1837,6 +1837,9 @@ security_menu() {
             apply_change updates ;;
         jail) jail_menu ;;
         test)
+            if ! command -v unattended-upgrade >/dev/null; then
+                notice "Install unattended-upgrades before running the simulation."; return 1
+            fi
             confirm_change "Run unattended-upgrade --dry-run --verbose? Uses your configured sources. See terminal output." || return 0
             admin_run unattended-upgrade --dry-run --verbose
             local rc=$?

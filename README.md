@@ -4,9 +4,9 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.4.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors and SSH access trials are available. Test on a disposable VM before production use.
+> **v0.5.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials and host security settings are available. Test on a disposable VM before production use.
 
-**Roadmap progress** · 4 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
+**Roadmap progress** · 5 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
 
 ## Try the preview
 
@@ -46,6 +46,18 @@ Select **8 · SSH access** or run `bash sentinel.sh --ssh`. Prepare a non-root a
 **Keep your existing connection and provider console available.** The trial requires a fresh direct SSH login and sudo confirmation within five minutes. Confirmation disables root SSH and password-only logins server-wide. Optional TOTP adds a second prompt alongside the normal PAM password for the chosen key holder. The rollback timer does not survive a reboot.
 
 [Read the complete SSH trial and recovery guide before applying changes](docs/ssh.md).
+
+## Firewall and host protection
+
+| Menu | Command | Start here |
+| --- | --- | --- |
+| 9 · Firewall | `bash sentinel.sh --firewall` | Inspect UFW and Docker publications before changing any rules. |
+| 10 · Security | `bash sentinel.sh --security` | Read the status report and AppArmor counts. Review individual kernel and APT settings. |
+| Security → Fail2Ban SSH | `bash sentinel.sh --fail2ban` | Configure retry and ban limits, the detected SSH port and trusted IP exclusions. |
+
+**Keep your existing session and provider console available.** UFW activation can interrupt connections and block services. Every firewall change needs confirmation from a new SSH session within five minutes. The rollback timer does not survive a reboot. Adding a trusted source does not remove existing broader rules. Published container ports can bypass UFW.
+
+[Read the firewall, Fail2Ban and recovery guide](docs/security.md)
 
 ## Maintenance tools
 
@@ -113,7 +125,7 @@ Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. Th
 
 The [architecture and roadmap](architecture.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
 
-Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow also tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM.
+Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM. A separate job uses private network and mount namespaces to test UFW changes and recovery, a running Fail2Ban jail and APT configuration.
 
 Feedback on the design is welcome. When sharing a terminal transcript, remove credentials, recovery codes, addresses and host identifiers. Report security issues privately to the maintainer.
 
