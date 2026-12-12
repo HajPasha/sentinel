@@ -4,6 +4,10 @@
 
 This document records the intended behavior and review criteria. The tree below describes the planned repository. Mark a milestone complete only when its implementation and test evidence are available.
 
+## Implementation status
+
+The v0.3.0 preview has seven menu entries. Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Live VM validation and the general restore command remain pending.
+
 ## User experience
 
 The opening screen shows the operating system, architecture, virtualization, memory, swap, storage and timezone. Give users separate choices for fresh setup and maintenance. Both workflows inspect existing state. A fresh setup never authorizes wiping server data.
@@ -34,6 +38,7 @@ sentinel/
 │   ├── main.sh
 │   ├── core/
 │   │   ├── ui.sh
+│   │   ├── changes.sh
 │   │   ├── detection.sh
 │   │   ├── validation.sh
 │   │   ├── logging.sh

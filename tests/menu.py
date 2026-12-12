@@ -38,3 +38,14 @@ for refresh in [False, True]:
         terminal.expect(pexpect.EOF)
     assert terminal.exitstatus == 0
     print("Setup passed", refresh)
+
+# Open the maintenance menus and cancel before any network request.
+for action, marker in [("--dns", "Resolver options"), ("--mirrors", "Which candidates?")]:
+    with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" "$2" </dev/null',
+                                 "test", script, action], dimensions=(14, 36),
+                       encoding="utf-8", timeout=5) as terminal:
+        terminal.expect_exact(marker)
+        terminal.send("\t\t\r")
+        terminal.expect(pexpect.EOF)
+    assert terminal.exitstatus == 0
+    print("Cancellation passed", action)

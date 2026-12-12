@@ -6,21 +6,36 @@ screen_size() {
     height=$((rows > 22 ? 20 : rows - 2))
 }
 
+open_module() {
+    detect_system
+    if [[ $target != yes ]]; then notice "Unsupported platform. Inspection only."; return 1; fi
+    case "$1" in
+        4|--setup) guided_setup ;;
+        5|--swap) swap_menu ;;
+        6|--dns) dns_menu ;;
+        7|--mirrors) mirror_menu ;;
+        *) return 1 ;;
+    esac
+}
+
 interactive() {
     local width height choice heading body rc
     if ! screen_size; then echo "$small" >&2; return 1; fi
     ensure_tool whiptail whiptail || return 1
     export NEWT_COLORS='root=cyan,black window=white,black border=cyan,black title=cyan,black button=black,green actbutton=black,cyan listbox=white,black actlistbox=black,cyan compactbutton=green,black'
-    if [[ $1 == --setup ]]; then detect_system; guided_setup; return; fi
+    if [[ -n $1 ]]; then open_module "$1"; return; fi
     while screen_size; do
         detect_system
-        local summary="$intro"
+        local summary="$intro (1-7)" visible
+        visible=$((height > 15 ? 7 : height - 9))
         if (( height >= 18 && width >= 55 )); then
+            visible=$((height - 13))
             summary=$(printf "%s\n%.40s | %s\n%s | %s\nRAM %s MiB  Swap %s MiB\nDisk %s MiB  %.22s" "$intro" "$os" "$arch" "$virt" "$zone" "$ram" "$swap" "$disk" "$fs")
         fi
         choice=$(whiptail --title "$title" --cancel-button "$exit_label" \
-            --menu "$summary" "$height" "$width" 3 \
-            1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" 3>&1 1>&2 2>&3) || {
+            --menu "$summary" "$height" "$width" "$visible" \
+            1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" \
+            5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 3>&1 1>&2 2>&3) || {
                 rc=$?
                 if [[ $rc == 1 || ( $rc == 255 && -z $choice ) ]]; then return 0; fi
                 echo "$choice" >&2
@@ -31,7 +46,7 @@ interactive() {
             1) heading=$overview; body=$(overview_text) ;;
             2) heading=$resources; body=$(resource_text) ;;
             3) heading=$readiness; body=$(checks_text) ;;
-            4) guided_setup; continue ;;
+            4|5|6|7) open_module "$choice"; continue ;;
             *) return 1 ;;
         esac
         whiptail --title "$heading" --ok-button "$back_label" \

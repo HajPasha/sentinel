@@ -10,7 +10,7 @@ main() {
             overview_text
             resource_text
             checks_text ;;
-        ''|--setup)
+        ''|--setup|--swap|--dns|--mirrors)
             if [[ -z ${TERM:-} || $TERM == dumb ]] || ! ( : </dev/tty ) 2>/dev/null; then
                 echo "$need_tty" >&2
                 return 1

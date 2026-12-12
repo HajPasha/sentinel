@@ -4,7 +4,7 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.2.1 · Preview** — Inspection remains read-only. Guided setup can now modify packages and the system timezone after confirmation. Test on a disposable VM before production use. SSH, firewall and mirror management are still planned.
+> **v0.3.0 · Preview** — Inspect a server without sudo, or opt into package, timezone, swap, DNS and APT mirror changes. Test on a disposable VM before production use. SSH and firewall management are planned.
 
 ## Try the preview
 
@@ -26,7 +26,7 @@ For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ub
 
 An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
 
-## Guided setup in v0.2.0
+## Guided setup
 
 Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your regular user. Sentinel uses sudo for approved administrative commands when needed.
 
@@ -35,9 +35,41 @@ Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your re
 3. Keep the current timezone, choose UTC or Asia/Tehran, enter an IANA zone, or open the distribution’s `dpkg-reconfigure tzdata` wizard after approval. Changes require a working systemd time service.
 4. Read the plan and press Tab to reach Next. The final confirmation defaults to **No**. Skipping everything requires no privileges.
 
-Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services and cannot be undone by this preview. On failure, review completed steps before retrying. No automatic rollback is provided in v0.2.0.
+Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services and cannot be undone by this preview. On failure, review completed steps before retrying. The package and timezone wizard does not roll back automatically.
 
-Local tests cover real Whiptail navigation and cancellation on Debian 13, with administrative actions simulated. Live upgrades, timezone changes and other target platforms still need VM testing.
+## Maintenance tools
+
+These run individually from the menu or via the following flags. They are separate from the package and timezone wizard.
+
+| Menu | Command | Scope |
+| --- | --- | --- |
+| 5 | `bash sentinel.sh --swap` | View swap, create or resize a managed file, remove it or set swappiness |
+| 6 | `bash sentinel.sh --dns` | Compare DNS response times, test a custom IPv4 resolver or remove the Sentinel override |
+| 7 | `bash sentinel.sh --mirrors` | Compare signed archive metadata for international mirrors, optionally including Iran |
+
+### Swap
+
+On a systemd host or VM with ext4 or XFS, choose 256–65536 MiB. Keep at least 1 GiB of disk space free after allocation. If you already have enough swap, use **Show all swap** and leave it alone. Creating a file adds to existing capacity.
+
+Sentinel only resizes or removes files it manages with a marked fstab line at `/sentinel.swap` or `/sentinel-alt.swap`. It allocates the replacement before retiring the old file. A resize temporarily needs space for both. Swappiness is a separate system-wide setting. Disk swap may contain sensitive data.
+
+### DNS
+
+The opt-in test asks 1.1.1.1, 8.8.8.8 and 9.9.9.9 or a custom IPv4 server for the A record of example.org three times. It reports successful replies and mean latency and can install dnsutils. A quick reply alone does not establish trust.
+
+Changes require the active systemd-resolved stub. Sentinel writes `/etc/systemd/resolved.conf.d/90-sentinel.conf`, requests global DNS routing with `~.`, restarts resolved and checks resolution. Keep existing settings for VPNs and private domains unless you understand the routing impact. Use **Reset Sentinel** to remove the override. Other resolver setups get benchmarking only.
+
+### APT mirrors
+
+Choose **International** for the distribution archive and kernel.org, or **Include Iran** to also test ArvanCloud and IranServer. No IP geolocation. The test fetches the base and updates InRelease files over HTTPS, with a 1 MiB limit per file. It checks signatures against the distribution keyring, release, architecture, expiry and updates freshness. The ranking uses the base metadata transfer rate. This small sample is sensitive to latency and cache effects.
+
+Switching is optional. Only simple, recognized main archive entries for the installed codename, updates and backports are eligible. Security suites, mixed security stanzas, symlinks and third-party repositories stay in place. A switch runs an APT refresh, which can download considerably more data than the test. Cloud provisioning tools may overwrite source changes at boot.
+
+### Recovery
+
+The maintenance tools show a review and default to **No** before configuration changes. Each change uses a lock and a private directory under `/var/backups/sentinel/`. The manifest maps numbered copies to their original paths. A missing numbered copy means the file did not exist previously. Recoverable errors trigger a restore attempt. Check the terminal and the transaction status file if anything fails.
+
+Backups cover configuration, not swap contents, downloaded indexes or installed packages. Keep a working provider console and a snapshot before changing a remote host. Power loss and forced termination can interrupt recovery.
 
 ## Future guided session
 
@@ -65,7 +97,7 @@ The interface uses keyboard-driven Whiptail dialogs with a dark background and c
 
 ## Target platforms
 
-Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. These are testing targets. Compatibility will be recorded per release.
+Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. These are testing targets. Local checks cover Whiptail on Debian 13, signed archive samples for Debian 13 and Ubuntu 24.04, and simulated administrative actions and failures. Live swap activation, DNS changes, APT edits and reboot persistence still need VM tests.
 
 ## Development
 

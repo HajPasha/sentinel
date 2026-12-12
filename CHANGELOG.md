@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · Preview
+
+- Added `--swap`, `--dns` and `--mirrors` with independent review and confirmation.
+- Preserve existing swap, compare DNS replies and validate signed mirror samples before selection.
+- Back up affected settings and attempt recovery when a maintenance operation fails.
+- Added fixture tests for swap replacement, DNS lookup failure and APT refresh failure.
+
 ## 0.2.1 · Preview
 
 - Install missing Whiptail automatically on first interactive launch. Plain-text commands stay read-only.
