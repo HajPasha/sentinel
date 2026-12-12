@@ -977,7 +977,7 @@ create_admin() {
         notice "Account exists. Existing accounts are never promoted automatically."; return 1
     fi
     confirm_change "Create $name with a home directory and full sudo privileges? Enter its local password when adduser prompts. This separate account is retained if an SSH trial expires." || return 0
-    if admin_run adduser --gecos "" "$name" && admin_run usermod -aG sudo "$name" && sudo_member "$name"; then
+    if admin_run adduser "$name" && admin_run usermod -aG sudo "$name" && sudo_member "$name"; then
         notice "Created $name. Add a public key, then test login and sudo in another session."
     else
         notice "Creation incomplete. Check the account and group before retrying."; return 1

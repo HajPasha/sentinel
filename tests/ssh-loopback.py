@@ -70,6 +70,13 @@ systemctl() {
     esac
 }
 """.replace("ROOT", str(root)).replace("TIMER", 'command systemctl "$@"' if live else "return 0")
+    if live:
+        # Hosted runners can get sudo directly via sudoers rather than the sudo group.
+        run(["sudo", "-n", "true"])
+        stubs += 'sudo_member() { [[ $1 == runner ]]; }\n'
+        stubs += """set -E
+trap 'echo "Fixture error: ${FUNCNAME[*]} at $LINENO, $BASH_COMMAND" >&2' ERR
+"""
     if not live:
         # Non-root daemon in local development. No privileged operations here.
         functions = functions.replace("$owner == 0", f"$owner == {os.geteuid()}")
