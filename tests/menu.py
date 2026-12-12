@@ -40,7 +40,7 @@ for refresh in [False, True]:
     print("Setup passed", refresh)
 
 # Open the maintenance menus and cancel before any network request.
-for action, marker in [("--dns", "Resolver options"), ("--mirrors", "Which candidates?")]:
+for action, marker in [("--ssh", "Choose a task"), ("--dns", "Resolver options"), ("--mirrors", "Which candidates?")]:
     with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" "$2" </dev/null',
                                  "test", script, action], dimensions=(14, 36),
                        encoding="utf-8", timeout=5) as terminal:

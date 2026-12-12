@@ -10,3 +10,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y shellcheck whiptail python3-pexpect
       - run: PATH=/usr/bin:/bin bash tests/check.sh
+  ssh-recovery:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y openssh-server
+      - name: Verify direct login and timed restore on a separate loopback daemon
+        env:
+          SENTINEL_TEST_SYSTEMD: "1"
+        run: |
+          sudo install -d -m 755 /run/sshd
+          python3 tests/ssh-loopback.py
