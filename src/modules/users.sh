@@ -10,7 +10,7 @@ sudo_member() {
 
 admin_name() {
     local name
-    name=$(whiptail --title "Administrator" --inputbox "Local non-root username" \
+    name=$(ui_dialog --title "Administrator" --inputbox "Local non-root username" \
         "$height" "$width" 3>&1 1>&2 2>&3) || return 1
     if ! valid_admin_name "$name"; then notice "Invalid administrator name." >&2; return 1; fi
     printf '%s' "$name"
@@ -76,16 +76,16 @@ install_key() {
     source_id=$(pick "Public key" "Source" paste "Paste one key" local "Local account" github "GitHub profile") || return 0
     case $source_id in
         paste)
-            echo "Paste ONE public key (.pub) only. Never paste a private key."
+            translate_text "Paste ONE public key (.pub) only. Never paste a private key."
             IFS= read -r raw || return 1 ;;
         local)
-            account=$(whiptail --inputbox "Source user (e.g. root)" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
+            account=$(ui_dialog --inputbox "Source user (e.g. root)" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
             [[ $account == root ]] || valid_admin_name "$account" || return 1
             grep -q "^$account:" /etc/passwd || return 1
             raw=$(admin_run runuser -u "$account" -- head -c 262145 \
                 "$(getent passwd "$account" | cut -d: -f6)/.ssh/authorized_keys") || return 1 ;;
         github)
-            account=$(whiptail --inputbox "GitHub username" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
+            account=$(ui_dialog --inputbox "GitHub username" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
             [[ $account =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$ ]] || { notice "Invalid GitHub username."; return 1; }
             ensure_tool curl curl || return 1
             raw=$(curl -q -fsS --proto '=https' --max-filesize 262144 --max-time 20 \

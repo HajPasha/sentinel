@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 · Development
+
+- Added operational Persian dialogs and translated confirmation text with a native UTF-8 renderer. Terminal commands, external output and unmatched text can still appear in English.
+- Added a Korean starter catalog, [translator walkthrough](docs/translation.md) and tests for language selection, input safety, keyboard navigation and a read-only setup run.
+
+## 0.11.0 · Shared interface milestone
+
+- Routed operational dialogs through a common adapter, retained the selected main menu item and added per-account language preferences.
+- Introduced data-only message catalogs and separated the privileged setup comparison from translated prose. Both UI milestones ship together in the 0.12 development build.
+
 ## 0.10.0 · Development
 
 - Added contributor, translation, reporting and review guidance with a [repository controls guide](docs/repository-security.md).

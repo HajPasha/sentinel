@@ -28,7 +28,7 @@ As a regular user, download the pinned v0.9.0 baseline to a new directory and ch
 
 The self-test checks the platform, local tools, memory, swap, free disk space and the setup planner. Read any notes even when the checks pass. For a fuller inventory including the hostname, open the printed directory and run `bash sentinel.sh --info`. To run the full integration suite without a spare VPS, use [Actions → Check Sentinel → Run workflow](https://github.com/HajPasha/sentinel/actions/workflows/test.yml) on this repository with write access.
 
-For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. Read-only reports and dry runs skip package installation. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
+For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first English interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. Read-only reports and dry runs skip package installation. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
 
 | View | What it shows |
 | --- | --- |
@@ -65,9 +65,9 @@ Open **12 · Audit + recovery** or use `bash sentinel.sh --pulse` for local heal
 
 Use `--logs` to inspect private transaction history. The `--restore` wizard supports verified v0.7+ changes to swappiness, kernel hardening, TCP and default queues. Review the [scope and recovery limits](docs/audit.md) before restoring.
 
-## Persian display preview
+## Languages and Persian support
 
-Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. This mode lets your SSH client render right-to-left text. If your client needs pre-shaped letters, try `--persian-whiptail`. The working setup menus remain in English.
+Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. This mode lets your SSH client render right-to-left text. If your client needs pre-shaped letters, try `--persian-whiptail`. For the working Persian interface use `bash sentinel.sh --lang fa`. Menu 13 saves your language. Try `bash sentinel.sh --lang fa --setup --dry-run` for a read-only walkthrough. See [the translation guide and Korean starter catalog](docs/translation.md).
 
 [راهنمای نمایش فارسی و انتخاب قلم](docs/persian.md)
 
@@ -160,7 +160,7 @@ Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a r
 | Diagnostics | Optional CPU, RAM, disk, bandwidth, latency and DNS tests with resource warnings |
 | Automation | Dry runs and unattended operation from a validated INI file |
 
-The interface uses keyboard-driven Whiptail dialogs with a dark background and cyan and green accents. English is the first interface language. The native Persian preview has also been confirmed on one Android SSH client.
+English uses Whiptail. Persian uses native UTF-8 dialogs. The compatibility preview was confirmed on one Android SSH client. The expanded workflows still need human review on more terminals.
 
 ## Target platforms
 

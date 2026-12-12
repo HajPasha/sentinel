@@ -180,13 +180,14 @@ ssh_trial_menu() {
     factor=$(pick "Authentication" "For $name" key "SSH key" totp "Key + TOTP + PAM") || return 0
     mode="SSH key"
     if [[ $factor == totp ]]; then mode="Key + TOTP + PAM password. May install libpam-google-authenticator and enroll a device."; fi
-    port=$(whiptail --inputbox "SSH port (now $current)" "$height" "$width" "$current" 3>&1 1>&2 2>&3) || return 0
+    port=$(ui_dialog --inputbox "SSH port (now $current)" "$height" "$width" "$current" 3>&1 1>&2 2>&3) || return 0
     valid_ssh_port "$port" || { notice "Use a port between 1 and 65535."; return 1; }
     if [[ $current != "$port" ]]; then
         firewall=$(pick "New port $port" "Open provider port first" keep "Leave UFW alone" allow "Allow TCP globally") || return 0
     fi
+    mode=$(translate_line "$mode")
     prompt="Trial for $name on port $port. $mode UFW: $firewall. Keep this session and provider console available. Confirm from a new direct login in 5 minutes or settings revert. Do not reboot. Confirmation disables root SSH and password-only logins for everyone, disables agent/X11 forwarding and retires the previous port if changed. Accounts, installed packages and TOTP enrollment remain."
-    if [[ $port != "$current" ]]; then prompt+=" After confirmation, update any Fail2Ban SSH jail for the new port."; fi
+    if [[ $port != "$current" ]]; then prompt+=$'\n'"After confirmation, update any Fail2Ban SSH jail for the new port."; fi
     confirm_change "$prompt" || return 0
     if [[ $factor == totp ]]; then
         enroll_totp "$name" "$home" || { notice "Enrollment incomplete. No SSH policy applied."; return 1; }

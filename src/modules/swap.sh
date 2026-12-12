@@ -93,7 +93,7 @@ swap_menu() {
     case $action in
         view) notice "$(cat /proc/swaps; echo "Swappiness: $(cat /proc/sys/vm/swappiness)")"; return ;;
         tune)
-            value=$(whiptail --inputbox "Swappiness 0-200" "$height" "$width" \
+            value=$(ui_dialog --inputbox "Swappiness 0-200" "$height" "$width" \
                 "$(cat /proc/sys/vm/swappiness)" 3>&1 1>&2 2>&3) || return 0
             [[ $value =~ ^(0|[1-9][0-9]?|1[0-9][0-9]|200)$ ]] || { notice "Invalid value."; return 1; }
             confirm_change "Set vm.swappiness=$value now and in 99-zz-sentinel-swap.conf." || return 0
@@ -106,7 +106,7 @@ swap_menu() {
             if [[ $ram =~ ^[0-9]+$ ]]; then
                 if (( ram < 1300 )); then suggested=1024; elif (( ram > 4096 )); then suggested=4096; fi
             fi
-            size=$(whiptail --inputbox "New size in MiB (256-65536)" "$height" "$width" "$suggested" \
+            size=$(ui_dialog --inputbox "New size in MiB (256-65536)" "$height" "$width" "$suggested" \
                 3>&1 1>&2 2>&3) || return 0
             if ! check_space "$size" "$free_disk" || [[ ! $fs =~ ^(ext4|xfs)$ ]]; then
                 notice "Requires ext4/XFS, a valid size and 1 GiB free after allocation."; return 1

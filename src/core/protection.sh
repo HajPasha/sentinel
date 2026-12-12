@@ -74,7 +74,7 @@ require_packages() {
 
 input_number() {
     local result
-    result=$(whiptail --inputbox "$1 ($3-$4)" "$height" "$width" "$2" 3>&1 1>&2 2>&3) || return 1
+    result=$(ui_dialog --inputbox "$1 ($3-$4)" "$height" "$width" "$2" 3>&1 1>&2 2>&3) || return 1
     if [[ ! $result =~ ^[1-9][0-9]{0,7}$ ]] || (( result < $3 || result > $4 )); then
         notice "Enter a whole number from $3 to $4." >&2; return 1
     fi
@@ -83,6 +83,6 @@ input_number() {
 
 ask_source() {
     local result
-    result=$(whiptail --inputbox "IPv4/IPv6 address or CIDR" "$height" "$width" "" 3>&1 1>&2 2>&3) || return 1
+    result=$(ui_dialog --inputbox "IPv4/IPv6 address or CIDR" "$height" "$width" "" 3>&1 1>&2 2>&3) || return 1
     network_source "$result" || { notice "Invalid address. Use a single host or a network boundary, without /0." >&2; return 1; }
 }

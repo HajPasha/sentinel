@@ -137,8 +137,8 @@ mirror_menu() {
     fi
     region=$(pick "APT mirrors" "Which candidates?" global International iran "Include Iran") || return 0
     mapfile -t candidates < <(known_mirrors "$path" "$region")
-    whiptail --scrolltext --msgbox "Test signed $release and updates metadata (2 MiB limit per candidate). Install curl if missing. $(printf '%s\n' "${candidates[@]}")" "$height" "$width" || return 0
-    whiptail --defaultno --yesno "Start mirror tests?" "$height" "$width" || return 0
+    ui_dialog --scrolltext --msgbox "Test signed $release and updates metadata (2 MiB limit per candidate). Install curl if missing. $(printf '%s\n' "${candidates[@]}")" "$height" "$width" || return 0
+    ui_dialog --defaultno --yesno "Start mirror tests?" "$height" "$width" || return 0
     ensure_tool curl curl || return 1
     for url in "${candidates[@]}"; do
         ((number+=1))

@@ -61,12 +61,12 @@ dns_menu() {
             apply_change resolver reset; return ;;
         test) servers=(1.1.1.1 8.8.8.8 9.9.9.9) ;;
         custom)
-            answer=$(whiptail --inputbox "One IPv4 DNS server" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
+            answer=$(ui_dialog --inputbox "One IPv4 DNS server" "$height" "$width" 3>&1 1>&2 2>&3) || return 0
             valid_ip "$answer" || { notice "Invalid IPv4 address."; return 1; }
             servers=("$answer") ;;
         *) return 1 ;;
     esac
-    whiptail --defaultno --yesno "Query example.org 3 times per server: ${servers[*]}? Install dnsutils if missing." \
+    ui_dialog --defaultno --yesno "Query example.org 3 times per server: ${servers[*]}? Install dnsutils if missing." \
         "$height" "$width" || return 0
     ensure_tool dig dnsutils || return 1
     for ip in "${servers[@]}"; do

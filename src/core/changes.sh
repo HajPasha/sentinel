@@ -104,6 +104,6 @@ change_exit() {
 }
 
 confirm_change() {
-    whiptail --title "Review" --scrolltext --msgbox "$1" "$height" "$width" &&
-        whiptail --title "Confirm" --defaultno --yesno "Apply these changes?" "$height" "$width"
+    ui_dialog --title "Review" --scrolltext --msgbox "$1" "$height" "$width" &&
+        ui_dialog --title "Confirm" --defaultno --yesno "Apply these changes?" "$height" "$width"
 }

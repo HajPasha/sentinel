@@ -1,12 +1,12 @@
 pick() {
     local heading=$1 prompt=$2
     shift 2
-    whiptail --title "$heading" --cancel-button Cancel --menu "$prompt" \
+    ui_dialog --title "$heading" --cancel-button Cancel --menu "$prompt" \
         "$height" "$width" 3 "$@" 3>&1 1>&2 2>&3
 }
 
 notice() {
-    whiptail --title "Sentinel" --scrolltext --msgbox "$1" "$height" "$width" || :
+    ui_dialog --title "Sentinel" --scrolltext --msgbox "$1" "$height" "$width" || :
 }
 
 admin_run() {
@@ -45,13 +45,19 @@ setup_plan() {
     fi
 }
 
+setup_fingerprint() {
+    # Compare canonical input and effective state, never translated sentences.
+    printf '%s\0' "$requested_apt" "$group" "$requested_tz" "$apt_mode" "$tz" "$zone" "${packages[@]}" | sha256sum
+}
+
 setup_worker() {
     local operation=$1 requested_apt=$2 group=$3 requested_tz=$4 reviewed=$5
-    local apt_mode tz plan backup completed=''
+    local actual_plan apt_mode tz plan backup completed=''
     local -a packages=()
     detect_system
     setup_plan "$operation" || return 1
-    [[ $plan == "$reviewed" ]] || { echo 'Setup state changed. Review a new plan.' >&2; return 1; }
+    actual_plan=$(setup_fingerprint) || return 1
+    [[ -n $reviewed && $actual_plan == "$reviewed" ]] || { echo 'Setup state changed. Review a new plan.' >&2; return 1; }
     if [[ $tz != keep ]]; then
         if ! timedatectl show -p Timezone --value >/dev/null 2>&1; then
             echo "Timezone setup requires timedated. Nothing applied." >&2; return 1
@@ -73,15 +79,16 @@ setup_worker() {
 }
 
 setup_dispatch() {
-    local code rc
-    code=$(declare -f detect_system os_field unit_state valid_zone plan_packages setup_plan \
+    local code rc fingerprint
+    fingerprint=$(setup_fingerprint) || return 1
+    code=$(declare -f detect_system os_field unit_state valid_zone plan_packages setup_plan setup_fingerprint \
         apply_packages apply_timezone setup_worker) || return 1
     # Values are arguments to a fixed function bundle, never shell source.
     # shellcheck disable=SC2016
     admin_run /usr/bin/flock -n -o -E 75 /run/sentinel.lock /bin/bash -c \
         "$code"$'\n''set -uo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-setup_worker "$@"' sentinel "$1" "$requested_apt" "$group" "$requested_tz" "$plan" && return 0
+setup_worker "$@"' sentinel "$1" "$requested_apt" "$group" "$requested_tz" "$fingerprint" && return 0
     rc=$?
     if (( rc == 75 )); then echo 'Another Sentinel change is running.' >&2; fi
     return 1
@@ -99,8 +106,8 @@ guided_setup() {
         return 0
     fi
     if [[ $apt_mode == keep && $tz == keep ]]; then notice "$plan"; return 0; fi
-    whiptail --title "Review changes" --ok-button Next --scrolltext --msgbox "$plan" "$height" "$width" || return 0
-    whiptail --title "Confirm" --defaultno --yesno "Apply these changes?" \
+    ui_dialog --title "Review changes" --ok-button Next --scrolltext --msgbox "$plan" "$height" "$width" || return 0
+    ui_dialog --title "Confirm" --defaultno --yesno "Apply these changes?" \
         "$height" "$width" || return 0
     if ! setup_dispatch wizard; then
         notice "Setup stopped. Check terminal output for completed actions and backups."; return 1

@@ -1,6 +1,14 @@
 main() {
     menu_labels
     local rc
+    if [[ ${1:-} == --lang ]]; then
+        valid_language "${2:-}" || { echo 'Unsupported language.' >&2; return 2; }
+        language=$2
+        shift 2
+    elif [[ $# == 0 || ${1:-} == --language ]]; then
+        language_preference || :
+    fi
+    if [[ $language != en ]]; then export LC_CTYPE=C.UTF-8; fi
     if (( $# > 1 )) || [[ ${1-} == --config || ${1-} == --unattended || ${1-} == --dry-run ]]; then
         setup_cli "$@" && return 0
         rc=$?
@@ -24,7 +32,7 @@ main() {
             overview_text
             resource_text
             checks_text ;;
-        ''|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark|--restore)
+        ''|--language|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark|--restore)
             if [[ -z ${TERM:-} || $TERM == dumb ]] || ! ( : </dev/tty ) 2>/dev/null; then
                 echo "$need_tty" >&2
                 return 1

@@ -31,38 +31,41 @@ open_module() {
 }
 
 interactive() {
-    local width height choice heading body rc
+    local width height choice heading body rc previous=1
     if ! screen_size; then echo "$small" >&2; return 1; fi
-    ensure_tool whiptail whiptail || return 1
+    if [[ $language == en ]]; then ensure_tool whiptail whiptail || return 1; fi
     terminal_colors
+    if [[ $1 == --language ]]; then language_menu; return; fi
     if [[ -n $1 ]]; then open_module "$1"; return; fi
     while screen_size; do
         detect_system
-        local summary="$intro (1-12)" visible
+        local summary="$intro (1-13)" visible
         visible=$((height > 15 ? 7 : height - 9))
-        if (( height >= 18 && width >= 55 )); then
+        if [[ $language == en ]] && (( height >= 18 && width >= 55 )); then
             visible=$((height - 13))
             summary=$(printf "%s\n%.40s | %s\n%s | %s\nRAM %s MiB  Swap %s MiB\nDisk %s MiB  %.22s" "$intro" "$os" "$arch" "$virt" "$zone" "$ram" "$swap" "$disk" "$fs")
         fi
-        choice=$(whiptail --title "$title" --cancel-button "$exit_label" \
+        choice=$(ui_dialog --default-item "$previous" --title "$title" --cancel-button "$exit_label" \
             --menu "$summary" "$height" "$width" "$visible" \
             1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" \
             5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 8 "SSH access" \
-            9 "Firewall" 10 "Security" 11 "Network" 12 "Audit + recovery" 3>&1 1>&2 2>&3) || {
+            9 "Firewall" 10 "Security" 11 "Network" 12 "Audit + recovery" 13 "Language" 3>&1 1>&2 2>&3) || {
                 rc=$?
                 if [[ $rc == 1 || ( $rc == 255 && -z $choice ) ]]; then return 0; fi
                 echo "$choice" >&2
                 return "$rc"
             }
         detect_system
+        previous=$choice
         case "$choice" in
+            13) language_menu; continue ;;
             1) heading=$overview; body=$(overview_text) ;;
             2) heading=$resources; body=$(resource_text) ;;
             3) heading=$readiness; body=$(checks_text) ;;
             4|5|6|7|8|9|10|11|12) open_module "$choice"; continue ;;
             *) return 1 ;;
         esac
-        whiptail --title "$heading" --ok-button "$back_label" \
+        ui_dialog --title "$heading" --ok-button "$back_label" \
             --scrolltext --msgbox "$body" "$height" "$width" || return 0
     done
     echo "$small" >&2
