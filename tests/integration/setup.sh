@@ -25,12 +25,15 @@ snapshot() {
 }
 snapshot > "$work/before"
 (cd dist && sha256sum -c SHA256SUMS)
+bash dist/sentinel.sh --config "$work/setup.ini" --export-profile "$work/portable.ini"
+cmp config/admin-v1.ini "$work/portable.ini"
+[[ $(stat -c %a "$work/portable.ini") == 600 ]]
 bash dist/sentinel.sh --self-test </dev/null
 bash dist/sentinel.sh --dry-run --config "$work/setup.ini" </dev/null | tee "$work/review"
 grep -Fq 'Asia/Tehran' "$work/review"
 snapshot > "$work/after"
 cmp "$work/before" "$work/after"
-sudo bash dist/sentinel.sh --unattended --config "$work/setup.ini" </dev/null | tee "$work/applied"
+sudo bash dist/sentinel.sh --unattended --config "$work/portable.ini" </dev/null | tee "$work/applied"
 [[ $(timedatectl show -p Timezone --value) == Asia/Tehran ]]
 for pkg in htop tmux ncdu jq; do
     [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg") == installed ]]
@@ -39,7 +42,7 @@ backup=$(sed -n 's/^Timezone backup: //p' "$work/applied")
 [[ $backup == /var/backups/sentinel-time.* ]]
 sudo test -e "$backup/localtime"
 snapshot > "$work/done"
-sudo bash dist/sentinel.sh --config "$work/setup.ini" --unattended </dev/null | tee "$work/repeat"
+sudo bash dist/sentinel.sh --config config/admin-v1.ini --unattended </dev/null | tee "$work/repeat"
 grep -Fx 'No changes needed.' "$work/repeat"
 snapshot > "$work/repeated"
 cmp "$work/done" "$work/repeated"

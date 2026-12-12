@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "helpers": ["packages", "timezone", "users"],
+  "entries": [
+    {"id":"setup", "file":"system", "entry":"guided_setup", "mode":"interactive", "menu":4},
+    {"id":"swap", "file":"swap", "entry":"swap_menu", "mode":"interactive", "menu":5},
+    {"id":"dns", "file":"dns", "entry":"dns_menu", "mode":"interactive", "menu":6},
+    {"id":"mirrors", "file":"mirrors", "entry":"mirror_menu", "mode":"interactive", "menu":7},
+    {"id":"ssh", "file":"ssh", "entry":"ssh_menu", "mode":"interactive", "menu":8},
+    {"id":"firewall", "file":"firewall", "entry":"firewall_menu", "mode":"interactive", "menu":9},
+    {"id":"security", "file":"security", "entry":"security_menu", "mode":"interactive", "menu":10},
+    {"id":"network", "file":"network", "entry":"network_menu", "mode":"interactive", "menu":11},
+    {"id":"recovery", "file":"audit", "entry":"audit_menu", "mode":"interactive", "menu":12},
+    {"id":"profiles", "file":"profiles", "entry":"profiles_menu", "mode":"interactive", "menu":14},
+    {"id":"benchmark", "file":"diagnostics", "entry":"diagnostic_menu", "mode":"interactive"},
+    {"id":"fail2ban", "file":"fail2ban", "entry":"jail_menu", "mode":"interactive"},
+    {"id":"pulse", "file":"audit", "entry":"pulse_report", "mode":"report"}
+  ]
+}

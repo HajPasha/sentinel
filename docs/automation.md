@@ -83,3 +83,20 @@ A successful preview says nothing about a later application result. Capture the 
 ## Verification
 
 The local suite compares all 15 APT and package group combinations across the wizard and profile paths. It checks refusal of unsafe inputs, unexpected privilege or installer calls, lock contention, changed plans, failed installation verification and repeated setup. The Ubuntu integration job checks a disposable runner's timezone, package state and timezone backups before and after preview, then applies the administration profile and repeats it. These tests do not cover every release, architecture or third-party package.
+
+## Portable profiles in development builds from 0.13
+
+Use **Profiles** (item 14, or `--profiles`) to save choices, compare a file with local state or review and apply it. Choose the APT action, tool group, timezone and optionally swappiness. An explicit timezone or `keep` is portable. The interactive tzdata selector must be resolved to a concrete choice before export.
+
+Convert a legacy file in a trusted directory and inspect it on another server.
+
+~~~bash
+bash sentinel.sh --config sentinel.ini --export-profile portable.ini
+bash sentinel.sh --config portable.ini --dry-run
+~~~
+
+Compare against [the version 1 example](../config/admin-v1.ini). The optional `version = 1` extends the existing setup keys with `swappiness = keep` or 0–200. Older three-key files remain valid. A numeric swappiness setting always requires the interactive wizard. Unattended mode rejects such profiles before any package operation. A user can approve package changes and decline the later memory prompt. The earlier steps remain in effect. Use [the restore wizard](audit.md) to review a prior swappiness change.
+
+The exported file contains only validated choices. It omits comments, passwords, user accounts, addresses, SSH keys, firewall rules, machine backups and swap file allocation. The preference for interface language stays with the account. A profile stores desired actions, so a requested refresh or upgrade can run again. Review on every destination. Existing paths are never overwritten.
+
+Reviewed 2026-12-13. [Profile code](../src/modules/profiles.sh) uses a private temporary file and a same-directory hard link to publish a new name. The destination filesystem must support hard links. See GNU Coreutils [mktemp](https://manpages.ubuntu.com/manpages/noble/man1/mktemp.1.html) and [ln](https://manpages.ubuntu.com/manpages/noble/man1/ln.1.html). File permissions, schema and the exclusion of access policy are Sentinel choices. The [offline tests](../tests/profiles.py) cover export and rejection. [VM checks](../tests/integration/setup.sh) compare the export byte-for-byte with the same portable file on each target, apply it and repeat from that common file. To discard a profile, remove the exported file from the trusted directory. Applied settings require their own recovery procedures.

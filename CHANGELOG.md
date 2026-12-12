@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0 · Development
+
+- Added `--modules` and `--module ID`, a reviewed build manifest, a [contributor walkthrough](docs/modules.md) and a disposable sample module test.
+
+## 0.13.0 · Profiles milestone
+
+- Added `--profiles` and `--config FILE --export-profile NEWFILE`. Save package, tool, timezone and swappiness choices without copying sensitive settings. Numeric swappiness requires an additional interactive confirmation.
+- Added private file and exclusion checks, a Persian keyboard test and profile export and replay in the Ubuntu matrix. Both milestones ship together in the 0.14 development build.
+
 ## 0.12.0 · Development
 
 - Added operational Persian dialogs and translated confirmation text with a native UTF-8 renderer. Terminal commands, external output and unmatched text can still appear in English.

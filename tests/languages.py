@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp:
             for label in ["عملیات مدیریت بسته‌ها","نصب ابزارهای مورد نیاز","منطقهٔ زمانی"]:
                 term.expect_exact(label)
                 term.send("\r")
-            term.expect_exact("هیچ تغییری اعمال نشد")
+            term.expect(r"هیچ\s+تغییری\s+اعمال\s+نشد")
             term.send("\r")
             term.expect(pexpect.EOF)
         assert term.exitstatus==0
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
         term.send("j\r")
         term.expect_exact("کل حافظه")
         term.send("\r")
-        term.expect_exact("2/13")
+        term.expect_exact("2/14")
         term.send("q")
         term.expect(pexpect.EOF)
     with start("--lang","fa","--benchmark") as term:
