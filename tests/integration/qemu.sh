@@ -37,7 +37,9 @@ write_files:
     encoding: b64
     content: $(base64 -w0 guest.sh)
 YAML
-cloud-localds seed.img user-data meta-data
+# Explicitly configure no interfaces on this offline image.
+printf 'version: 2\nethernets: {}\n' > network-config
+cloud-localds --network-config=network-config seed.img user-data meta-data
 accelerator=tcg
 if [[ -c /dev/kvm ]]; then
     sudo setfacl -m "u:$(id -un):rw" /dev/kvm
@@ -47,10 +49,13 @@ echo "QEMU 2 GiB with $accelerator"
 rc=0
 timeout -k 10 540 qemu-system-x86_64 -accel "$accelerator" -smp 2 -m 2048 \
     -smbios type=1,product=SentinelDisposable -display none -monitor none -nic none \
-    -serial file:boot.log -drive "file=$image,format=qcow2,if=virtio" \
+    -serial file:boot.log -serial file:result.log -drive "file=$image,format=qcow2,if=virtio" \
     -drive file=seed.img,format=raw,if=virtio,readonly=on || rc=$?
-grep -E 'GUEST-|Guest RAM|PRETTY_NAME=|Sentinel 0\.' boot.log || :
-if (( rc != 0 )) || ! grep -q '^GUEST-PASS' boot.log || grep -q '^GUEST-FAIL' boot.log; then
-    tail -65 boot.log
+cat result.log
+for milestone in CREATED PERSISTED RESIZED REMOVED PASS; do
+    grep -q "^GUEST-$milestone " result.log || rc=1
+done
+if (( rc != 0 )) || grep -Eq '^GUEST-(FAIL|ERROR)' result.log; then
+    tail -40 boot.log
     exit 1
 fi

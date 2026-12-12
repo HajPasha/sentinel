@@ -3,8 +3,22 @@
 set -Eeuo pipefail
 [[ $EUID == 0 && $(cat /sys/class/dmi/id/product_name) == SentinelDisposable ]]
 [[ $(cat /var/lib/cloud/data/instance-id) == sentinel-guest ]]
-exec >/dev/ttyS0 2>&1
-trap 'echo "GUEST-FAIL line $LINENO"; systemctl --no-block poweroff' ERR
+# Keep test output separate from the login console and cloud-init messages.
+exec >/dev/ttyS1 2>&1
+phase=initialization
+finish_guest() {
+    local rc=$?
+    trap - EXIT
+    if (( rc != 0 )); then
+        echo "GUEST-FAIL $phase status $rc"
+        systemctl --no-block poweroff
+    fi
+}
+trap finish_guest EXIT
+trap 'echo "GUEST-ERROR $phase line $LINENO"' ERR
+trap 'exit 129' HUP
+trap 'exit 143' TERM
+export LC_ALL=C
 app=/root/sentinel.sh
 # shellcheck source=/dev/null
 source <(sed '/^main "\$@"/d' "$app")
@@ -28,6 +42,7 @@ if [[ ! -e /root/first-boot ]]; then
     cp /etc/fstab /root/original-fstab
     awk 'NR>1{print $1}' /proc/swaps | sort > /root/original-swap
     sysctl -n vm.swappiness > /root/original-value
+    phase=create
     run_task swap none 2048
     check_swap /sentinel.swap 2147483648
     run_task tuning 20
@@ -37,20 +52,29 @@ if [[ ! -e /root/first-boot ]]; then
     sync
     systemctl --no-block reboot
 else
+    phase=persistence
     [[ $(</root/first-boot) != "$boot" ]]
     check_swap /sentinel.swap 2147483648
     [[ $(sysctl -n vm.swappiness) == 20 ]]
     echo "GUEST-PERSISTED swap and swappiness after reboot"
+    phase=resize
     run_task swap /sentinel.swap 512
     check_swap /sentinel-alt.swap 536870912
     [[ ! -e /sentinel.swap ]]
+    echo "GUEST-RESIZED verified 512 MiB"
+    phase=remove
     run_task swap /sentinel-alt.swap remove
     [[ ! -e /sentinel-alt.swap ]]
     cmp /root/original-fstab /etc/fstab
     awk 'NR>1{print $1}' /proc/swaps | sort | cmp /root/original-swap -
-    read -r backup state < <(history_rows candidates)
+    echo "GUEST-REMOVED verified original fstab and swap list"
+    phase=history
+    rows=$(history_rows candidates)
+    read -r backup state <<< "$rows"
     [[ $state == verified && $backup == *-tuning.* ]]
+    phase=plan
     plan=$(restore_plan "$backup")
+    phase=restore
     run_task restore "$backup" "$plan"
     [[ $(sysctl -n vm.swappiness) == "$(< /root/original-value)" ]]
     [[ ! -e /etc/sysctl.d/99-zz-sentinel-swap.conf ]]
