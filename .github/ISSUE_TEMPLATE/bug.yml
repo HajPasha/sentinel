@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible problem without sensitive data
+body:
+  - type: markdown
+    attributes:
+      value: "For security-sensitive reports use SECURITY.md. Remove IPs, credentials and identifiers."
+  - type: input
+    id: platform
+    attributes:
+      label: Sentinel version, distribution and architecture
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior and actual result
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Recovery and remaining impact

@@ -1,0 +1,3 @@
+# The pinned linter predates these two hosted runner labels.
+self-hosted-runner:
+  labels: [ubuntu-26.04, ubuntu-26.04-arm]

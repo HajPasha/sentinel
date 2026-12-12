@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 · Development
+
+- Added contributor, translation, reporting and review guidance with a [repository controls guide](docs/repository-security.md).
+- Expanded pull request testing to the full matrix and added a weekly run. Pinned checkout, added actionlint and zizmor, and made the acceptance job check all seven job groups.
+- Added solo-maintainer ruleset definitions. Effective GitHub settings require separate verification.
+
 ## 0.9.0 · Release candidate
 
 - Added `--self-test` for local checks without sudo, a network connection or package installation.

@@ -40,7 +40,7 @@ For example, an active 2 GiB `/swapfile` can appear as 2047 MiB in the report be
 
 Open [Actions → Check Sentinel](https://github.com/HajPasha/sentinel/actions/workflows/test.yml) with repository write access. Select **Run workflow**, choose **main** and confirm **Run workflow**. Open the new run to inspect individual jobs. This runs on disposable GitHub-hosted machines. No VPS address, private keys or server credentials are needed. Never run the scripts in `tests/integration/` directly on a live server.
 
-Look for six `unattended-setup` jobs, four `debian` jobs and one each for `check`, `ssh-recovery`, `protection` and `swap-reboot`. A pull request runs only the basic check. See [the results and limits of each job](compatibility.md).
+Look for six `unattended-setup` jobs, four `debian` jobs and one each for `check`, `ssh-recovery`, `protection` and `swap-reboot`. Starting with the v0.10 development workflow, PRs also run the matrix. Two additional jobs check workflow policy and aggregate the results. See [the results and limits of each job](compatibility.md).
 
 ## On a disposable VM only
 

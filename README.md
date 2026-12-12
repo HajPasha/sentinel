@@ -4,13 +4,15 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.9.0 · Release candidate** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
+> **Development build** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
 >
 > The [revised roadmap](architecture.md#release-roadmap) tracks the work remaining before v1.0.0. See the [release checklist](docs/release-review.md) and [documentation standard](docs/evidence.md). Use disposable VMs for changes until you have tested your configuration and recovery path.
 
+[Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Repository safeguards](docs/repository-security.md)
+
 ## Test your server
 
-As a regular user, download the pinned candidate to a new directory and check its SHA-256 before running the local self-test. This candidate is unsigned. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
+As a regular user, download the pinned v0.9.0 baseline to a new directory and check its SHA-256 before running the local self-test. This candidate is unsigned. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
 
 ```bash
 (
