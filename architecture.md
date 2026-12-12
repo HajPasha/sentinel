@@ -1,0 +1,134 @@
+# Sentinel architecture and roadmap
+
+[Project overview](README.md) · Approved design baseline · Target release **v1.0.0**
+
+This document records the intended behavior and review criteria. The tree below describes the planned repository. Mark a milestone complete only when its implementation and test evidence are available.
+
+## User experience
+
+The opening screen shows the operating system, architecture, virtualization, memory, swap, storage and timezone. Give users separate choices for fresh setup and maintenance. Both workflows inspect existing state. A fresh setup never authorizes wiping server data.
+
+Use Whiptail with a dark background, cyan headings and green success indicators. Include text labels for every status. Adapt to narrow SSH terminals, handle Back, Skip and Cancel, and explain how to install missing prerequisites before requesting any changes. Keep prompts attached to the controlling terminal even when the script is downloaded with curl.
+
+| Menu | Entry |
+| --- | --- |
+| 01–02 | Guided setup · Custom installation |
+| 03–05 | System information · Updates and packages · Region and timezone |
+| 06–08 | Users and SSH · Firewall and intrusion prevention · Basic hardening |
+| 09–11 | DNS and mirrors · Swap and memory · Network optimization |
+| 12–14 | Logging and monitoring · Benchmarks and diagnostics · Security audit |
+| 15–16 | Backup and restore · Sentinel settings and updates |
+| 00 | Exit |
+
+## Proposed repository layout
+
+```text
+sentinel/
+├── .github/
+│   ├── workflows/
+│   │   ├── lint.yml
+│   │   ├── test.yml
+│   │   └── release.yml
+│   └── ISSUE_TEMPLATE/
+├── src/
+│   ├── main.sh
+│   ├── core/
+│   │   ├── ui.sh
+│   │   ├── detection.sh
+│   │   ├── validation.sh
+│   │   ├── logging.sh
+│   │   ├── backup.sh
+│   │   └── rollback.sh
+│   ├── modules/
+│   │   ├── system.sh
+│   │   ├── packages.sh
+│   │   ├── timezone.sh
+│   │   ├── users.sh
+│   │   ├── ssh.sh
+│   │   ├── firewall.sh
+│   │   ├── fail2ban.sh
+│   │   ├── hardening.sh
+│   │   ├── mirrors.sh
+│   │   ├── dns.sh
+│   │   ├── swap.sh
+│   │   ├── network.sh
+│   │   ├── diagnostics.sh
+│   │   └── audit.sh
+│   └── locales/
+│       └── en.sh
+├── config/
+├── scripts/
+│   └── build.sh
+├── tests/
+├── docs/
+├── dist/
+│   └── sentinel.sh
+├── ARCHITECTURE.md
+├── README.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── LICENSE
+└── VERSION
+```
+
+## Execution model
+
+1. **Inspect.** Detect capabilities and read current settings. Report unsupported environments before making changes.
+2. **Plan.** Convert either interactive choices or validated INI values into the same list of operations. Reject unknown keys, invalid values and unsafe combinations. Never source the INI file or pass its contents to `eval`.
+3. **Review.** Show current and proposed values, prerequisites, resource costs and recovery limits. Dry runs stop here. Unattended mode must stop if required input is missing.
+4. **Apply.** Prevent overlapping runs. Store affected configurations and a manifest in a root-only directory under `/var/backups/sentinel/`. Preserve file ownership and permissions. Skip already satisfied operations.
+5. **Verify.** Check effective settings and service health. Restore supported changes on failure and clearly identify anything requiring manual recovery. A configuration backup cannot reverse a package upgrade.
+6. **Report.** Record changes, warnings, failures and pending reboots. Exclude credentials, enrollment secrets and recovery codes. Ask before permanent installation or reboot.
+
+## Decisions that protect remote access
+
+- Compare proposed SSH settings with the effective configuration, including drop-ins, cloud-init and socket activation. Preserve the old access path during testing.
+- Show imported public key fingerprints for approval. Verify the alternate administrator has sudo access. Never request private keys.
+- Make TOTP enrollment optional. Require a verified second login with the intended authentication method before retiring existing access.
+- Arm a five-minute rollback independent of the current shell before changing SSH or firewall access. Refuse the change if the rollback cannot be scheduled. Validate SSH syntax before reload.
+- Confirm from a new session using the intended account and port. On timeout, restore the saved SSH and firewall configuration and verify recovery. Explain that provider firewall changes are outside Sentinel’s control.
+- Defer access changes that require human confirmation in unattended mode. Never assume a successful reload proves remote login works.
+
+## Regional settings and diagnostics
+
+Ask for the region. Avoid automatic IP geolocation and telemetry. Offer interactive timezone selection with `dpkg-reconfigure tzdata`, a manual zone, UTC, Asia/Tehran or the existing setting. Report time synchronization separately.
+
+For every configured mirror candidate, check availability and measure speed with bounded downloads. Show failures and skipped measurements. Check release, architecture, metadata freshness and APT signature verification before recommending a mirror. Keep security repositories intact and preserve the original source files for recovery. Let the user decide whether to switch.
+
+Keep CPU, RAM, disk, bandwidth, latency and DNS benchmarks opt-in. Show expected resource use and destinations before testing. Restrict performance tuning to supported kernel features. Exclude third-party kernels and GRUB tuning from the basic release.
+
+## Distribution and CLI
+
+Maintain the modules under `src/`. Generate a single standalone Bash script from them with `scripts/build.sh`. Publish versioned artifacts with checksums and signatures. Document download and verification before privileged execution. Offer permanent installation as an explicit choice.
+
+Planned CLI groups include the following.
+
+| Purpose | Proposed options |
+| --- | --- |
+| Navigation | `--help`, `--version`, `--info`, `--setup`, `--maintain` |
+| Specific tasks | `--audit`, `--swap`, `--ssh`, `--mirrors`, `--benchmark` |
+| Maintenance | `--backup`, `--restore`, `--update` |
+| Automation | `--config FILE`, `--dry-run`, `--unattended` |
+
+## Release roadmap
+
+| Target | Deliverable | Review checkpoint |
+| --- | --- | --- |
+| v0.1.0 | Core, detection, Whiptail and build | Standalone menu works in a narrow terminal and exits cleanly |
+| v0.2.0 | Packages, system preparation and timezone | A repeat run preserves the selected settings |
+| v0.3.0 | Swap, DNS and regional mirrors | Existing swap survives and invalid mirrors are rejected |
+| v0.4.0 | Users, SSH, TOTP and rollback | Verify successful confirmation and forced timeout over real SSH |
+| v0.5.0 | Firewall, Fail2Ban and basic hardening | Existing rules survive and SSH remains reachable |
+| v0.6.0 | Network tuning and diagnostics | Unsupported options are skipped and tests respect limits |
+| v0.7.0 | Audit, logging and recovery | Restore configuration from a manifest and check log redaction |
+| v0.8.0 | CLI and unattended operation | Interactive and INI plans agree, dry runs leave settings unchanged |
+| v0.9.0 | Release candidate | Publish platform test results and outstanding limitations |
+| v1.0.0 | Stable release | Verify the signed artifact, installation guide and recovery procedure |
+| v1.1.0+ | Docker, applications and advanced profiles | Review separately before adding new defaults |
+
+## Test and review policy
+
+Run Bash syntax checks, ShellCheck and regression tests on source modules and the generated script. Exercise malformed configuration, interrupted execution, low disk space, missing dependencies and repeat runs. Test changes to SSH, networking, swap and boot persistence on disposable virtual machines with console access.
+
+Track Ubuntu 22.04, 24.04 and 26.04 LTS and Debian 12 and 13 separately on AMD64 and ARM64. Record untested combinations explicitly. Update this document alongside changes to the design, default behavior or release scope.
