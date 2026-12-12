@@ -1,7 +1,14 @@
 main() {
     menu_labels
-    if (( $# > 1 )); then usage >&2; return 2; fi
+    local rc
+    if (( $# > 1 )) || [[ ${1-} == --config || ${1-} == --unattended || ${1-} == --dry-run ]]; then
+        setup_cli "$@" && return 0
+        rc=$?
+        if (( rc == 2 )); then echo 'Use --config FILE [--dry-run | --unattended] or --setup --dry-run.' >&2; fi
+        return "$rc"
+    fi
     case ${1-} in
+        --config-example) config_example ;;
         --help|-h) usage ;;
         --version|-V) echo "$title" ;;
         --persian-preview|--persian-whiptail) persian_preview "$1" ;;

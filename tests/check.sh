@@ -22,6 +22,7 @@ for args in '--invalid' '--info --version'; do
     [[ $status == 2 ]]
 done
 bash tests/setup.sh
+python3 tests/config.py
 bash tests/ssh-policy.sh
 bash tests/validation.sh
 bash tests/protection.sh

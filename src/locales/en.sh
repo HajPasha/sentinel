@@ -2,6 +2,9 @@
 usage() {
     printf 'Sentinel %s | Server overview and guided setup\n' "$VERSION"
     printf '%s\n' 'Usage: sentinel.sh [--setup | --swap | --dns | --mirrors | --ssh | --firewall | --security | --fail2ban | --network | --network-info | --benchmark | --persian-preview | --persian-whiptail | --audit | --pulse | --weekly-report | --logs | --restore | --info | --version | --help]' \
+        '       sentinel.sh --config FILE [--dry-run | --unattended]' \
+        '       sentinel.sh --setup --dry-run | --config-example' \
+        'Config files default to preview. Only --unattended applies a config.' \
         'Without options, open the menu. Interactive runs install Whiptail via APT if missing.' \
         'Use --info for plain text, including over a pipe.'
 }

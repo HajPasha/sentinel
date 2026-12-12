@@ -20,12 +20,15 @@ if [[ $1 != update ]]; then ln -s "$REAL" "$PATH/whiptail"; fi''',
         tool.write_text("#!/bin/bash\n" + body + "\n")
         tool.chmod(0o755)
     env = dict(os.environ, PATH=directory, TERM="xterm", REAL=shutil.which("whiptail"))
-    for mode in ("info", "fail", "install", "present"):
-        args = ["-c", 'bash <(cat "$1") ' + ("--info" if mode == "info" else ""), "test", script]
+    for mode in ("info", "dry", "fail", "install", "present"):
+        args = ["-c", 'bash <(cat "$1") ' + {"info": "--info", "dry": "--setup --dry-run"}.get(mode, ""), "test", script]
         with pexpect.spawn("/bin/bash", args, env=dict(env, FAIL="1" if mode == "fail" else ""),
                            encoding="utf-8", dimensions=(24, 80), timeout=5) as session:
             if mode == "info":
                 session.expect_exact("Whiptail: missing")
+                assert not (root / "log").exists()
+            elif mode == "dry":
+                session.expect_exact("Whiptail missing")
                 assert not (root / "log").exists()
             elif mode == "fail":
                 session.expect_exact("Could not install whiptail")
@@ -33,7 +36,7 @@ if [[ $1 != update ]]; then ln -s "$REAL" "$PATH/whiptail"; fi''',
                 session.expect_exact("Choose a task")
                 session.send("\t\t\r")
             session.expect(pexpect.EOF)
-        assert session.exitstatus == int(mode == "fail")
+        assert session.exitstatus == int(mode in ("fail", "dry"))
     assert (root / "log").read_text().splitlines() == [
         "update", "update", "-y --no-remove --no-install-recommends install whiptail"]
 print("First-run bootstrap, APT failure, --info and repeat run passed")

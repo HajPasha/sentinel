@@ -32,3 +32,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ufw fail2ban python3-systemd unattended-upgrades
       - name: Check firewall recovery in private network and mount namespaces
         run: sudo unshare --net --mount --propagation private bash tests/integration/firewall.sh "$RUNNER_ENVIRONMENT"
+  unattended-setup:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify setup preview, real application and repeat run on a disposable VM
+        run: bash tests/integration/setup.sh

@@ -13,33 +13,98 @@ admin_run() {
     if (( EUID == 0 )); then "$@"; else sudo -- "$@"; fi
 }
 
+# The wizard and INI parser supply the three requested values. Both use this
+# planner, including a second pass inside the administrative lock.
+setup_plan() {
+    local context=$1
+    [[ $target == yes ]] || { echo "Setup unavailable on this platform." >&2; return 1; }
+    case $requested_apt in keep|refresh|upgrade) ;; *) echo 'Invalid apt action.' >&2; return 2 ;; esac
+    case $group in skip|base|admin|net|all) ;; *) echo 'Invalid tools group.' >&2; return 2 ;; esac
+    apt_mode=$requested_apt
+    tz=$requested_tz
+    packages=()
+    case $tz in
+        keep) ;;
+        select) [[ $context == wizard ]] || { echo 'Timezone selection needs the wizard.' >&2; return 2; } ;;
+        *)
+            valid_zone "$tz" || { echo 'Invalid or unavailable timezone.' >&2; return 2; }
+            if [[ $tz == "$zone" || /etc/localtime -ef /usr/share/zoneinfo/$tz ]]; then tz=keep; fi ;;
+    esac
+    plan_packages || return 1
+    if [[ $apt_mode == keep && $tz == keep ]]; then
+        plan='No changes needed.'
+        return 0
+    fi
+    plan=$(printf 'APT: %s\nInstall: %s\nZone: %s -> %s' \
+        "$apt_mode" "${packages[*]:-none}" "$zone" "$tz")
+    if [[ $apt_mode != keep ]]; then
+        plan+=$'\nUses configured APT sources. Package changes may restart services and cannot be rolled back.'
+    fi
+    if [[ $tz != keep ]]; then
+        plan+=$'\nRequires timedated. Saves a timezone backup before applying.'
+    fi
+}
+
+setup_worker() {
+    local operation=$1 requested_apt=$2 group=$3 requested_tz=$4 reviewed=$5
+    local apt_mode tz plan backup completed=''
+    local -a packages=()
+    detect_system
+    setup_plan "$operation" || return 1
+    [[ $plan == "$reviewed" ]] || { echo 'Setup state changed. Review a new plan.' >&2; return 1; }
+    if [[ $tz != keep ]]; then
+        if ! timedatectl show -p Timezone --value >/dev/null 2>&1; then
+            echo "Timezone setup requires timedated. Nothing applied." >&2; return 1
+        fi
+        if ! backup=$(mktemp -d /var/backups/sentinel-time.XXXXXXXX) ||
+            ! cp -a /etc/localtime "$backup/" ||
+            { [[ -e /etc/timezone ]] && ! cp -a /etc/timezone "$backup/"; }; then
+            echo "Timezone backup failed. Stopping." >&2; return 1
+        fi
+        completed+=" Backup: $backup."
+        printf 'Timezone backup: %s\n' "$backup"
+    fi
+    if ! apply_packages || ! apply_timezone; then
+        echo "Stopped on error or cancellation. Changes may remain. Completed:$completed" >&2
+        return 1
+    fi
+    if [[ -e /run/reboot-required ]]; then completed+=" Reboot requested by system."; fi
+    echo "Completed:$completed"
+}
+
+setup_dispatch() {
+    local code rc
+    code=$(declare -f detect_system os_field unit_state valid_zone plan_packages setup_plan \
+        apply_packages apply_timezone setup_worker) || return 1
+    # Values are arguments to a fixed function bundle, never shell source.
+    # shellcheck disable=SC2016
+    admin_run /usr/bin/flock -n -o -E 75 /run/sentinel.lock /bin/bash -c \
+        "$code"$'\n''set -uo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+setup_worker "$@"' sentinel "$1" "$requested_apt" "$group" "$requested_tz" "$plan" && return 0
+    rc=$?
+    if (( rc == 75 )); then echo 'Another Sentinel change is running.' >&2; fi
+    return 1
+}
+
 guided_setup() {
-    local apt_mode tz plan completed='' backup=''
+    local requested_apt group requested_tz apt_mode tz plan
     local -a packages=()
     if [[ $target != yes ]]; then notice "Setup unavailable on this platform."; return 1; fi
     choose_packages || return 0
     choose_timezone || return 0
-    if [[ $apt_mode == keep && $tz == keep ]]; then notice "No changes needed."; return 0; fi
-    if [[ $tz != keep ]] && ! timedatectl show -p Timezone --value >/dev/null 2>&1; then
-        notice "Timezone setup requires timedated. Nothing applied."; return 1
+    setup_plan wizard || { notice 'Cannot prepare setup. Check package state and timezone.'; return 1; }
+    if [[ ${1:-} == preview ]]; then
+        notice "$plan"$'\nDry run. No changes applied.'
+        return 0
     fi
-    plan=$(printf 'APT: %s\nInstall: %s\nZone: %s -> %s\nPackages cannot be rolled back.' \
-        "$apt_mode" "${packages[*]:-none}" "$zone" "$tz")
+    if [[ $apt_mode == keep && $tz == keep ]]; then notice "$plan"; return 0; fi
     whiptail --title "Review changes" --ok-button Next --scrolltext --msgbox "$plan" "$height" "$width" || return 0
     whiptail --title "Confirm" --defaultno --yesno "Apply these changes?" \
         "$height" "$width" || return 0
-    if [[ $tz != keep ]]; then
-        if ! backup=$(admin_run mktemp -d /var/backups/sentinel-time.XXXXXXXX) ||
-            ! admin_run cp -a /etc/localtime "$backup/" ||
-            { [[ -e /etc/timezone ]] && ! admin_run cp -a /etc/timezone "$backup/"; }; then
-            notice "Timezone backup failed. Stopping."; return 1
-        fi
-        completed+=" Backup: $backup."
+    if ! setup_dispatch wizard; then
+        notice "Setup stopped. Check terminal output for completed actions and backups."; return 1
     fi
-    if ! apply_packages || ! apply_timezone; then
-        notice "Stopped on error or cancellation. Check terminal output. Changes may remain. Completed:$completed"
-        return 1
-    fi
-    if [[ -e /run/reboot-required ]]; then completed+=" Reboot requested by system."; fi
-    notice "Completed:$completed"
+    if [[ -e /run/reboot-required ]]; then notice 'Completed. Reboot requested by system.'
+    else notice 'Completed. Check terminal output for details.'; fi
 }

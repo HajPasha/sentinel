@@ -99,3 +99,20 @@ for size in [(14, 36), (24, 80)]:
         terminal.expect(pexpect.EOF)
     assert terminal.exitstatus == 0
     print("Native Persian navigation passed", size)
+
+# Review a real Whiptail dry run. The confirmation prompt must never appear.
+with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" --setup --dry-run </dev/null',
+                             "test", script], dimensions=(24, 80), encoding="utf-8", timeout=5) as terminal:
+    terminal.expect_exact("APT actions")
+    terminal.send("\x1bOB\r")
+    terminal.expect_exact("Install missing tools")
+    terminal.send("\r")
+    terminal.expect_exact("3/3")
+    terminal.send("\r")
+    terminal.expect_exact("APT: refresh")
+    terminal.expect_exact("Dry run.")
+    terminal.send("\t\r")
+    terminal.expect(pexpect.EOF)
+    assert "Apply these changes?" not in terminal.before
+assert terminal.exitstatus == 0
+print("Guided dry run passed")
