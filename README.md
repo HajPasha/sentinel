@@ -4,9 +4,9 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.7.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults, diagnostics, audit reports and selected sysctl restores are available. Test on a disposable VM before production use.
+> **v0.8.0 · Preview** — Inspect a server without sudo. Guided and unattended setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults, diagnostics, audit reports and selected sysctl restores are available. Test on a disposable VM before production use.
 
-**Roadmap progress** · 7 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
+**Roadmap progress** · 8 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
 
 ## Try the preview
 
@@ -18,7 +18,7 @@ less sentinel.sh
 bash sentinel.sh --info
 ```
 
-For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. The plain text options never install anything. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
+For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. Read-only reports and dry runs skip package installation. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
 
 | View | What it shows |
 | --- | --- |
@@ -27,6 +27,21 @@ For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ub
 | Setup checks | Platform target, reboot marker, SSH service and socket, UFW package and Docker client |
 
 An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
+
+## Preview or automate setup
+
+Use `bash sentinel.sh --setup --dry-run` to walk through setup without applying changes. Whiptail must already be installed for this preview.
+
+For a text preview, start in a trusted directory with a new filename. The embedded template keeps current settings.
+
+```bash
+(umask 077; set -C; bash sentinel.sh --config-example > sentinel.ini)
+bash sentinel.sh --config sentinel.ini --dry-run
+```
+
+Edit `sentinel.ini` to choose APT maintenance, a tool group and a timezone. Review the plan again before applying it with `sudo bash sentinel.sh --config sentinel.ini --unattended`. Without `--unattended`, a config file only displays the plan. SSH and firewall changes remain interactive.
+
+[Automation guide and exit codes](docs/automation.md) · [Example INI](config/example.ini)
 
 ## Network and diagnostics
 
@@ -133,7 +148,7 @@ Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a r
 | Diagnostics | Optional CPU, RAM, disk, bandwidth, latency and DNS tests with resource warnings |
 | Automation | Dry runs and unattended operation from a validated INI file |
 
-The interface uses keyboard-driven Whiptail dialogs with a dark background and cyan and green accents. English is the first interface language.
+The interface uses keyboard-driven Whiptail dialogs with a dark background and cyan and green accents. English is the first interface language. The native Persian preview has also been confirmed on one Android SSH client.
 
 ## Target platforms
 
@@ -143,7 +158,7 @@ Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. Th
 
 The [architecture and roadmap](architecture.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
 
-Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM. A separate job uses private network and mount namespaces to test UFW changes and recovery, a running Fail2Ban jail and APT configuration.
+Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI, wizard and INI parity, and real keyboard navigation on two terminal sizes. A disposable Ubuntu 24.04 runner tests setup preview, package installation, timezone backup and a second run with no changes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM. A separate job uses private network and mount namespaces to test UFW changes and recovery, a running Fail2Ban jail and APT configuration.
 
 Feedback on the design is welcome. When sharing a terminal transcript, remove credentials, recovery codes, addresses and host identifiers. Report security issues privately to the maintainer.
 

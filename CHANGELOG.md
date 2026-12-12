@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 · Preview
+
+- Added `--config-example` and a validated [INI profile](config/example.ini) for packages, tool groups and timezone.
+- Added read-only config previews and `--setup --dry-run`. Neither mode bootstraps Whiptail.
+- Added explicit `--unattended` application with noninteractive APT, tool verification and a shared lock that guards against changed plans.
+- Tested the wizard and profile together, including invalid input, partial setup failures, real timezone changes and repeat runs on Ubuntu 24.04. See the [automation guide](docs/automation.md).
+- Recorded successful user testing of the native Persian display on Android.
+
 ## 0.7.0 · Preview
 
 - Fixed reversed Persian labels on clients that already reorder text by sending logical UTF-8 directly. Keep `--persian-whiptail` for the older rendering path.

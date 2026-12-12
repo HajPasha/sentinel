@@ -6,7 +6,11 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.7.0 preview · 7 of 10 milestones delivered.** Three milestones remain through v1.0.0. This count does not measure effort or production readiness.
+**v0.8.0 preview · 8 of 10 milestones delivered.** Two milestones remain through v1.0.0. This count does not measure effort or production readiness.
+
+The [guided setup and INI paths](docs/automation.md) share a planner for APT actions, tool groups and timezone decisions. Profiles default to preview. A change requires explicit unattended mode or interactive approval. A second check compares the plan inside the shared lock. The installer sends validated values to a fixed worker as positional arguments. SSH and firewall trials remain interactive.
+
+Tests compare all 15 package and tool choices, simulate APT and verification failures and check dry runs without Whiptail. Ubuntu 24.04 CI also applies a real setup profile on a disposable runner and verifies that a repeat run is a no-op.
 
 The eighth menu entry handles [SSH accounts, keys and timed trials](docs/ssh.md). The SSH guard uses a separate lock and root-only recovery helpers. It checks the sudo identity, the age of a root-owned OpenSSH session process and the local TCP port before committing a policy. The recovery test uses a separate localhost daemon and shortens the timer to 15 seconds on Ubuntu CI. Live TOTP enrollment and SSH socket activation still require VM coverage.
 
@@ -18,7 +22,7 @@ Entry 11 handles [network defaults and bounded tests](docs/network.md). The dire
 
 Entry 12 covers [local Pulse and Lynis reports, private transaction history and scoped recovery](docs/audit.md). On-demand Pulse reads local state and dpkg history. Scheduled reports, login integration and advisory feeds remain proposals. Recovery checks the manifest, pre-change copies, live values and post-change checksums for single-file sysctl changes. Ubuntu CI exercises a TCP change and restore in a private network namespace. Offline fixtures cover drift, recovery after failed writes and redacted report output.
 
-The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. The preview has no task dispatch or package installation.
+The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. Native mode was confirmed on one Android SSH client. The preview has no task dispatch or package installation.
 
 Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Additional VM validation and recovery support for other configuration types remain pending.
 
@@ -52,6 +56,7 @@ sentinel/
 │   ├── main.sh
 │   ├── core/
 │   │   ├── ui.sh
+│   │   ├── config.sh
 │   │   ├── changes.sh
 │   │   ├── recovery.sh
 │   │   ├── protection.sh
@@ -80,6 +85,7 @@ sentinel/
 │       ├── en.sh
 │       └── fa.sh
 ├── config/
+│   └── example.ini
 ├── scripts/
 │   └── build.sh
 ├── tests/
@@ -125,14 +131,14 @@ Keep CPU, RAM, disk, bandwidth, latency and DNS benchmarks opt-in. Show expected
 
 Maintain the modules under `src/`. Generate a single standalone Bash script from them with `scripts/build.sh`. Publish versioned artifacts with checksums and signatures. Document download and verification before privileged execution. Offer permanent installation as an explicit choice.
 
-Planned CLI groups include the following.
+The CLI groups below include both available and proposed options. Use `--help` to see the commands in the current build.
 
 | Purpose | Proposed options |
 | --- | --- |
 | Navigation | `--help`, `--version`, `--info`, `--setup`, `--maintain` |
 | Specific tasks | `--audit`, `--swap`, `--ssh`, `--mirrors`, `--benchmark` |
 | Maintenance | `--backup`, `--restore`, `--update` |
-| Automation | `--config FILE`, `--dry-run`, `--unattended` |
+| Automation | `--config-example`, `--config FILE`, `--dry-run`, `--unattended` |
 
 ## Release roadmap
 

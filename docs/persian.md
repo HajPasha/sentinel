@@ -18,6 +18,8 @@ bash sentinel.sh --persian-whiptail
 
 ## Choose a display mode
 
+The native preview introduced in v0.7.0 was confirmed readable on one Android phone over SSH. Other clients and fonts can render differently.
+
 - **Native** (`--persian-preview`) sends each label as one uninterrupted UTF-8 string in logical order. The terminal handles direction and shaping. Navigation hints and the selection counter stay on a separate line.
 - **Whiptail** (`--persian-whiptail`) is an alternative for terminals without native shaping. Some builds reorder the text before sending it. A client applying a second pass may reverse the letters. This mode falls back to native display if Whiptail or a UTF-8 locale is missing.
 - Both modes use plain text for piped output or terminals smaller than 36 columns by 14 rows. The preview has no administrative actions. Select item 11 or 12 for sample details.
