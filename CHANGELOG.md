@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 · Preview
+
+- Install missing Whiptail automatically on first interactive launch. Plain-text commands stay read-only.
+
 ## 0.2.0 · Preview
 
 - Added guided package and timezone setup via the menu and `--setup`.

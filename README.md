@@ -4,7 +4,7 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.2.0 · Preview** — Inspection remains read-only. Guided setup can now modify packages and the system timezone after confirmation. Test on a disposable VM before production use. SSH, firewall and mirror management are still planned.
+> **v0.2.1 · Preview** — Inspection remains read-only. Guided setup can now modify packages and the system timezone after confirmation. Test on a disposable VM before production use. SSH, firewall and mirror management are still planned.
 
 ## Try the preview
 
@@ -16,7 +16,7 @@ less sentinel.sh
 bash sentinel.sh --info
 ```
 
-For the interactive menu, run `bash sentinel.sh` in a terminal with Whiptail installed. If needed, install the optional interface with `sudo apt install whiptail`. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
+For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. The plain text options never install anything. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
 
 | View | What it shows |
 | --- | --- |

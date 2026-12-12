@@ -2,7 +2,7 @@
 usage() {
     printf 'Sentinel %s | Server overview and guided setup\n' "$VERSION"
     printf '%s\n' 'Usage: sentinel.sh [--setup | --info | --version | --help]' \
-        'Without options, open the interactive Whiptail menu.' \
+        'Without options, open the menu. Interactive runs install Whiptail via APT if missing.' \
         'Use --info for plain text, including over a pipe.'
 }
 
@@ -15,7 +15,6 @@ menu_labels() {
     readiness='Setup checks'
     intro='Choose a task'
     small='Enlarge the terminal to 36 columns by 14 rows or use --info.'
-    missing='Whiptail is missing. Use --info or install it with sudo apt install whiptail.'
     need_tty='Interactive mode needs a terminal. Use --info for plain text.'
 }
 

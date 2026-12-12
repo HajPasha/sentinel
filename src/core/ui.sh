@@ -9,6 +9,7 @@ screen_size() {
 interactive() {
     local width height choice heading body rc
     if ! screen_size; then echo "$small" >&2; return 1; fi
+    ensure_tool whiptail whiptail || return 1
     export NEWT_COLORS='root=cyan,black window=white,black border=cyan,black title=cyan,black button=black,green actbutton=black,cyan listbox=white,black actlistbox=black,cyan compactbutton=green,black'
     if [[ $1 == --setup ]]; then detect_system; guided_setup; return; fi
     while screen_size; do

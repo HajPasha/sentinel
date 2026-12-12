@@ -32,3 +32,24 @@ apply_packages() {
         completed+=" Tools."
     fi
 }
+
+# Interactive prerequisites only. Prompts and sudo share the controlling terminal.
+ensure_tool() {
+    local tool=$1 package=$2
+    command -v "$tool" >/dev/null && return 0
+    case "$(os_field ID)" in
+        debian|ubuntu) ;;
+        *) echo "Missing $tool. Automatic installation requires Debian or Ubuntu." >&2; return 1 ;;
+    esac
+    if ! command -v apt-get >/dev/null || { (( EUID != 0 )) && ! command -v sudo >/dev/null; }; then
+        echo "Cannot install $package. Check APT and run as root or with sudo available." >&2
+        return 1
+    fi
+    printf 'Sentinel needs %s. Refreshing APT and installing %s with dependencies...\n' "$tool" "$package"
+    if ! admin_run apt-get update ||
+        ! admin_run apt-get -y --no-remove --no-install-recommends install "$package" ||
+        ! command -v "$tool" >/dev/null; then
+        echo "Could not install $package. Check APT and permissions. --info works without it." >&2
+        return 1
+    fi
+}

@@ -23,4 +23,5 @@ for args in '--invalid' '--info --version'; do
 done
 bash tests/setup.sh
 python3 tests/menu.py
+python3 tests/bootstrap.py
 echo 'Checks passed'

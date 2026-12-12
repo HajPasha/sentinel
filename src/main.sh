@@ -15,7 +15,6 @@ main() {
                 echo "$need_tty" >&2
                 return 1
             fi
-            if ! command -v whiptail >/dev/null; then echo "$missing" >&2; return 1; fi
             interactive "${1-}" </dev/tty >/dev/tty 2>&1 ;;
         *) usage >&2; return 2 ;;
     esac
