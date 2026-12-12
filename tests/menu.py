@@ -40,7 +40,8 @@ for refresh in [False, True]:
     print("Setup passed", refresh)
 
 # Open the maintenance menus and cancel before any network request.
-for action, marker in [("--ssh", "Choose a task"), ("--firewall", "UFW and Docker"),
+for action, marker in [("--network", "Network tools"), ("--benchmark", "Choose one test"),
+                       ("--ssh", "Choose a task"), ("--firewall", "UFW and Docker"),
                        ("--security", "Host protection"), ("--dns", "Resolver options"), ("--mirrors", "Which candidates?")]:
     with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" "$2" </dev/null',
                                  "test", script, action], dimensions=(14, 36),
@@ -50,3 +51,29 @@ for action, marker in [("--ssh", "Choose a task"), ("--firewall", "UFW and Docke
         terminal.expect(pexpect.EOF)
     assert terminal.exitstatus == 0
     print("Cancellation passed", action)
+
+# Preview menu is informational, even on a supported platform.
+for size in [(14, 36), (24, 80)]:
+    with pexpect.spawn("bash", ["-c", 'export LC_ALL=C.UTF-8 TERM=xterm; bash "$1" --persian-preview </dev/null',
+                                 "test", script], dimensions=size, encoding="utf-8", timeout=5) as terminal:
+        terminal.expect_exact(["مشخصات", "ﺕﺎﺼﺨﺸﻣ"])
+        terminal.send("\r")
+        terminal.expect_exact(["تنظیمات", "ﺕﺎﻤﯿﻈﻨﺗ"])
+        terminal.send("\r")
+        terminal.expect_exact(["مشخصات", "ﺕﺎﺼﺨﺸﻣ"])
+        terminal.send("\t\t\r")
+        terminal.expect(pexpect.EOF)
+    assert terminal.exitstatus == 0
+    print("Persian preview passed", size)
+
+with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" --benchmark </dev/null',
+                             "test", script], dimensions=(14, 36), encoding="utf-8", timeout=5) as terminal:
+    terminal.expect_exact("Choose one test")
+    terminal.send("\r")
+    terminal.expect_exact("SHA-256")
+    terminal.send("\t\r")
+    terminal.expect_exact("Run this test now?")
+    terminal.send("\r")
+    terminal.expect(pexpect.EOF)
+assert terminal.exitstatus == 0
+print("Benchmark default refusal passed")

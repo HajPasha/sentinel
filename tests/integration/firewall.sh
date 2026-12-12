@@ -12,12 +12,24 @@ done
 ip link set lo up
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-for path in /etc/ufw /etc/default /etc/fail2ban /etc/apt/apt.conf.d /var/backups; do
+for path in /etc/ufw /etc/default /etc/fail2ban /etc/apt/apt.conf.d /etc/sysctl.d /var/backups; do
     cp -a "$path" "$tmp/${path##*/}"
     mount --bind "$tmp/${path##*/}" "$path"
 done
 # shellcheck source=/dev/null
 source <(sed '/^main "\$@"/d' dist/sentinel.sh)
+# Only change the per-network-namespace TCP default. Leave host-wide queues alone.
+network_report
+netkey=net.ipv4.tcp_congestion_control
+if [[ $(network_support tcp cubic) == ready ]]; then
+    sysctl -w "$netkey=reno"
+    bash -c "$(change_script network)"$'\n''change_start network tcp cubic reno ready'
+    [[ $(sysctl -n "$netkey") == cubic ]]
+    grep -Fx "$netkey = cubic" /etc/sysctl.d/99-zz-sentinel-tcp.conf
+    echo "TCP default changed and verified in a private namespace."
+else
+    echo "CUBIC unavailable. Skipped live TCP change."
+fi
 systemctl() { return 0; }
 systemd-run() { return 0; }
 ssh_listening() { return 0; }

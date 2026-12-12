@@ -2,6 +2,7 @@
 change_script() {
     local funcs
     case "$1" in
+        network) funcs="network_change network_key network_support managed_setting" ;;
         kernel) funcs='kernel_change managed_setting hardening_values' ;;
         updates) funcs='updates_change managed_setting remember_unit restore_units' ;;
         jail) funcs='jail_change jail_config managed_setting remember_unit restore_units lock_access detected_ssh_port valid_ssh_port ssh_listening network_source' ;;

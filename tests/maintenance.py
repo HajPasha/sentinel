@@ -9,6 +9,7 @@ modules = """
 source src/core/changes.sh
 source src/core/protection.sh
 source src/modules/security.sh
+source src/modules/network.sh
 source src/modules/mirrors.sh
 source src/modules/dns.sh
 source src/modules/swap.sh
@@ -30,6 +31,11 @@ apt-get() { [[ $FAIL != apt ]]; }
 resolved_stub() { return 0; }
 resolvectl() { echo 'Global: 1.1.1.1'; }
 timeout() { [[ $FAIL != lookup ]]; }
+modinfo() { [[ $1 == tcp_bbr || $1 == sch_fq ]]; }
+modprobe() {
+    [[ $1 == --use-blacklist ]] || return 1
+    if [[ $2 == tcp_bbr ]]; then echo "reno cubic bbr" > "$ROOT/net.ipv4.tcp_available_congestion_control"; fi
+}
 sysctl() {
     local key=${2%%=*}
     if [[ $key == vm.swappiness ]]; then key=value; fi
@@ -38,6 +44,9 @@ sysctl() {
     else
         if [[ $FAIL == denied && $2 == kernel.dmesg_restrict=1 ]]; then return 1; fi
         echo "${2#*=}" > "$ROOT/$key"
+        if [[ $FAIL == misread && $2 == net.ipv4.tcp_congestion_control=bbr ]]; then
+            echo "unexpected" > "$ROOT/$key"
+        fi
     fi
 }
 '''
@@ -95,6 +104,28 @@ with tempfile.TemporaryDirectory() as tmp:
     saved = kernel.read_bytes()
     transaction("kernel", plan, fail="stale")
     assert kernel.read_bytes() == saved
+    tcp = root / "net.ipv4.tcp_congestion_control"
+    available = root / "net.ipv4.tcp_available_congestion_control"
+    tcp.write_text("cubic\n")
+    available.write_text("reno cubic\n")
+    config = root / "etc/sysctl.d/99-zz-sentinel-tcp.conf"
+    transaction("network", "tcp", "bbr", "cubic", "ready", fail="changed")
+    assert available.read_text() == "reno cubic\n"
+    transaction("network", "tcp", "bbr", "cubic", "tcp_bbr", fail="misread")
+    assert tcp.read_text() == "cubic\n" and not config.exists()
+    config.write_text("# custom\n")
+    transaction("network", "tcp", "bbr", "cubic", "ready", fail="unmanaged")
+    assert config.read_text() == "# custom\n" and tcp.read_text() == "cubic\n"
+    config.unlink()
+    transaction("network", "tcp", "bbr", "cubic", "ready")
+    assert tcp.read_text() == "bbr\n" and " = bbr" in config.read_text()
+    transaction("network", "tcp", "bbr", "cubic", "ready", fail="stale")
+    transaction("network", "tcp", "cubic", "bbr", "ready")
+    assert tcp.read_text() == "cubic\n"
+    queue = root / "net.core.default_qdisc"
+    queue.write_text("fq_codel\n")
+    transaction("network", "queue", "random", "fq_codel", "ready", fail="unknown")
+    assert queue.read_text() == "fq_codel\n"
     dns = root / "etc/systemd/resolved.conf.d/90-sentinel.conf"
     transaction("resolver", "1.1.1.1", fail="lookup")
     assert not dns.exists()
