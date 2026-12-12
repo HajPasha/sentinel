@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 · Preview
+
+- Added `--network-info` and `--network` for local inspection, supported TCP defaults and queue choices with verification and error recovery.
+- Added `--benchmark` with six opt-in tests, resource limits and prompts for external destinations.
+- Added a read-only `--persian-preview` menu with a plain-text fallback and [font guidance](docs/persian.md).
+- Added offline diagnostic fixtures, network transaction tests and two terminal sizes for the Persian sample.
+
 ## 0.5.0 · Preview
 
 - Added `--firewall` for UFW activation, IP and CIDR rules, Docker publication checks and timed trials with fresh SSH confirmation.

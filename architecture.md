@@ -6,13 +6,17 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.5.0 preview · 5 of 10 milestones delivered.** Five milestones remain through v1.0.0. This count does not measure effort or production readiness.
+**v0.6.0 preview · 6 of 10 milestones delivered.** Four milestones remain through v1.0.0. This count does not measure effort or production readiness.
 
 The eighth menu entry handles [SSH accounts, keys and timed trials](docs/ssh.md). The SSH guard uses a separate lock and root-only recovery helpers. It checks the sudo identity, the age of a root-owned OpenSSH session process and the local TCP port before committing a policy. The recovery test uses a separate localhost daemon and shortens the timer to 15 seconds on Ubuntu CI. Live TOTP enrollment and SSH socket activation still require VM coverage.
 
 Entries 9 and 10 cover [firewall trials and host security](docs/security.md). SSH and firewall changes share an access lock and check for outstanding trials. The firewall timer is independent of the original terminal. Kernel, unattended-upgrade and Fail2Ban settings use the shared configuration backup mechanism.
 
 Ubuntu CI applies UFW rules to a private network namespace, tests restore helpers, exercises an isolated Fail2Ban process and checks the APT configuration parser. Firewall-specific scheduling and SSH confirmation are simulated in this test. The loopback SSH job separately exercises the real login and timer mechanisms. Kernel writes and APT timer activation are simulated. Test the combined workflow and reboot persistence on disposable targets before production use.
+
+Entry 11 handles [network defaults and bounded tests](docs/network.md). The direct report is local and unprivileged. TCP and queue transactions share the kernel rollback path. Fixtures cover module approval, changed state, verification failure, resource limits and unavailable controls. The Ubuntu integration job exercises a separate network namespace when CUBIC is registered. BBR module loading, real queue changes and reboot persistence still need VM tests.
+
+The [Persian display preview](docs/persian.md) exercises static labels only. The terminal client controls fonts. The preview has no task dispatch or package installation.
 
 Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Live VM validation and the general restore command remain pending.
 
@@ -70,7 +74,8 @@ sentinel/
 │   │   ├── diagnostics.sh
 │   │   └── audit.sh
 │   └── locales/
-│       └── en.sh
+│       ├── en.sh
+│       └── fa.sh
 ├── config/
 ├── scripts/
 │   └── build.sh

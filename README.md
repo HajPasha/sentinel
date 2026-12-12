@@ -4,9 +4,9 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.5.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials and host security settings are available. Test on a disposable VM before production use.
+> **v0.6.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults and diagnostics are available. Test on a disposable VM before production use.
 
-**Roadmap progress** · 5 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
+**Roadmap progress** · 6 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
 
 ## Try the preview
 
@@ -27,6 +27,18 @@ For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ub
 | Setup checks | Platform target, reboot marker, SSH service and socket, UFW package and Docker client |
 
 An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
+
+## Network and diagnostics
+
+Use **11 · Network** to review TCP and queue defaults, including BBR where available. Start with `bash sentinel.sh --network-info` for a local report without sudo. Use `bash sentinel.sh --benchmark` for individual CPU, RAM, disk, latency, DNS or download samples. Each test shows its cost and destination before approval.
+
+[Network controls, limits and recovery](docs/network.md)
+
+## Persian display preview
+
+Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. The working setup menus remain in English.
+
+[راهنمای نمایش فارسی و انتخاب قلم](docs/persian.md)
 
 ## Guided setup
 
