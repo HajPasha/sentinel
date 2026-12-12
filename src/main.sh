@@ -4,7 +4,11 @@ main() {
     case ${1-} in
         --help|-h) usage ;;
         --version|-V) echo "$title" ;;
-        --persian-preview) persian_preview ;;
+        --persian-preview|--persian-whiptail) persian_preview "$1" ;;
+        --pulse) pulse_report ;;
+        --weekly-report) weekly_report ;;
+        --audit) audit_report ;;
+        --logs) recovery_admin history ;;
         --network-info) network_report ;;
         --info)
             detect_system
@@ -12,7 +16,7 @@ main() {
             overview_text
             resource_text
             checks_text ;;
-        ''|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark)
+        ''|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark|--restore)
             if [[ -z ${TERM:-} || $TERM == dumb ]] || ! ( : </dev/tty ) 2>/dev/null; then
                 echo "$need_tty" >&2
                 return 1

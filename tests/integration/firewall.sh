@@ -26,7 +26,13 @@ if [[ $(network_support tcp cubic) == ready ]]; then
     bash -c "$(change_script network)"$'\n''change_start network tcp cubic reno ready'
     [[ $(sysctl -n "$netkey") == cubic ]]
     grep -Fx "$netkey = cubic" /etc/sysctl.d/99-zz-sentinel-tcp.conf
-    echo "TCP default changed and verified in a private namespace."
+    candidates=$(history_rows candidates)
+    read -r backup state <<< "$candidates"
+    [[ $state == verified ]]
+    reviewed=$(restore_plan "$backup")
+    bash -c "$(change_script restore)"$'\n''change_start restore "$@"' test "$backup" "$reviewed"
+    [[ $(sysctl -n "$netkey") == reno && ! -e /etc/sysctl.d/99-zz-sentinel-tcp.conf ]]
+    echo "TCP default changed, verified and restored in a private namespace."
 else
     echo "CUBIC unavailable. Skipped live TCP change."
 fi

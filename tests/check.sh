@@ -27,6 +27,7 @@ bash tests/validation.sh
 bash tests/protection.sh
 bash tests/network.sh
 python3 tests/maintenance.py
+python3 tests/audit.py
 python3 tests/menu.py
 python3 tests/bootstrap.py
 echo 'Checks passed'

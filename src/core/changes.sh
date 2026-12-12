@@ -2,6 +2,7 @@
 change_script() {
     local funcs
     case "$1" in
+        restore) funcs='restore_change restore_plan private_store' ;;
         network) funcs="network_change network_key network_support managed_setting" ;;
         kernel) funcs='kernel_change managed_setting hardening_values' ;;
         updates) funcs='updates_change managed_setting remember_unit restore_units' ;;
@@ -13,7 +14,7 @@ change_script() {
         *) return 1 ;;
     esac
     # shellcheck disable=SC2086
-    declare -f change_start change_exit save_config publish_config $funcs
+    declare -f seal_settings recovery_digest change_start change_exit save_config publish_config $funcs
 }
 
 apply_change() {
@@ -46,6 +47,7 @@ change_start() {
     local task=$1
     shift
     "$task"_change "$@"
+    case $task in network|kernel|tuning) seal_settings ;; esac
     applied=1
 }
 

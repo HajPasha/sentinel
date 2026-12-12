@@ -54,7 +54,7 @@ for action, marker in [("--network", "Network tools"), ("--benchmark", "Choose o
 
 # Preview menu is informational, even on a supported platform.
 for size in [(14, 36), (24, 80)]:
-    with pexpect.spawn("bash", ["-c", 'export LC_ALL=C.UTF-8 TERM=xterm; bash "$1" --persian-preview </dev/null',
+    with pexpect.spawn("bash", ["-c", 'export LC_ALL=C.UTF-8 TERM=xterm; bash "$1" --persian-whiptail </dev/null',
                                  "test", script], dimensions=size, encoding="utf-8", timeout=5) as terminal:
         terminal.expect_exact(["مشخصات", "ﺕﺎﺼﺨﺸﻣ"])
         terminal.send("\r")
@@ -77,3 +77,25 @@ with pexpect.spawn("bash", ["-c", 'export TERM=xterm; bash "$1" --benchmark </de
     terminal.expect(pexpect.EOF)
 assert terminal.exitstatus == 0
 print("Benchmark default refusal passed")
+
+# A mobile BiDi client must receive whole logical labels, never presentation
+# forms or an already-reversed title. Navigate and scroll without Whiptail.
+for size in [(14, 36), (24, 80)]:
+    with pexpect.spawn("bash", ["-c", 'export LC_ALL=C.UTF-8 TERM=xterm; bash "$1" --persian-preview </dev/null',
+                                 "test", script], dimensions=size, encoding="utf-8", timeout=5) as terminal:
+        terminal.expect_exact("مدیریت سرور")
+        terminal.expect_exact("پیش‌نمایش فارسی")
+        terminal.expect_exact("مشخصات سرور")
+        terminal.expect_exact("01/12")
+        terminal.send("\x1b[A\x1bOA\r")
+        terminal.expect_exact("11/12")
+        terminal.expect_exact("تنظیمات و عیب‌یابی شبکه")
+        terminal.expect_exact("وضعیت شبکه")
+        terminal.send("\r\x1b[B\r")
+        terminal.expect_exact("12/12")
+        terminal.expect_exact("بازیابی تنظیمات")
+        terminal.send("q")
+        terminal.expect_exact("\x1b[?1049l")
+        terminal.expect(pexpect.EOF)
+    assert terminal.exitstatus == 0
+    print("Native Persian navigation passed", size)

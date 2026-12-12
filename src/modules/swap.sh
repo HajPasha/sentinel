@@ -75,6 +75,7 @@ tuning_change() {
     old_value=$(sysctl -n vm.swappiness)
     save_config "$path"
     printf 'vm.swappiness = %s\n' "$1" > "$work/sysctl"
+    printf 'vm.swappiness=%s\n' "$old_value" > "$work/revert"
     recovery=tuning
     publish_config "$path" "$work/sysctl"
     sysctl -w "vm.swappiness=$1"

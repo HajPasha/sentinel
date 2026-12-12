@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 modules = """
+source src/core/recovery.sh
 source src/core/changes.sh
 source src/core/protection.sh
 source src/modules/security.sh
@@ -17,7 +18,7 @@ source src/modules/swap.sh
 stubs = r'''
 findmnt() { if [[ $1 == -no ]]; then echo ext4; else [[ $FAIL != verify ]]; fi; }
 df() { printf 'Avail\n10000\n'; }
-stat() { echo 0:600:1; }
+stat() { if [[ $2 == %a ]]; then command stat "$@"; else echo 0:600:1; fi; }
 dd() { :; }
 mkswap() { :; }
 swapon() { echo "$1 file 1024 0 -2" >> "$ROOT/proc/swaps"; }
@@ -42,6 +43,7 @@ sysctl() {
     if [[ $1 == -n ]]; then
         [[ -s $ROOT/$key ]] && cat "$ROOT/$key"
     else
+        if [[ $FAIL == restore_error && $2 == kernel.dmesg_restrict=0 ]]; then return 1; fi
         if [[ $FAIL == denied && $2 == kernel.dmesg_restrict=1 ]]; then return 1; fi
         echo "${2#*=}" > "$ROOT/$key"
         if [[ $FAIL == misread && $2 == net.ipv4.tcp_congestion_control=bbr ]]; then
@@ -64,6 +66,25 @@ def transaction(task, *args, fail=""):
     assert (result.returncode != 0) == bool(fail), (task, result.stdout, result.stderr)
     if fail:
         assert "Restoring changed settings" in result.stderr, result.stderr
+
+
+def inspect_backup(action, backup=None, good=True):
+    code = subprocess.check_output(["bash", "-c", modules +
+        "declare -f recovery_digest private_store history_rows restore_plan"], text=True)
+    for path in ("/etc/", "/var/backups/"):
+        code = code.replace(path, str(root) + path)
+    result = subprocess.run(["bash","-c", code + "\n" + stubs +
+        '\nROOT=$1; FAIL=""; shift; "$@"', "test", root, action,
+        backup.name if backup else "history"], text=True, capture_output=True)
+    assert (result.returncode == 0) == good, (result.stderr, result.stdout)
+    return result.stdout.strip()
+
+
+def verified_backup(kind):
+    items = [d for d in (root / "var/backups/sentinel").glob("*-" + kind + ".*")
+             if (d/"status").read_text().strip() == "verified"]
+    assert len(items) == 1
+    return items[0]
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -122,6 +143,49 @@ with tempfile.TemporaryDirectory() as tmp:
     transaction("network", "tcp", "bbr", "cubic", "ready", fail="stale")
     transaction("network", "tcp", "cubic", "bbr", "ready")
     assert tcp.read_text() == "cubic\n"
+    # Restore a newly-created file, with tamper, stale-plan and live drift checks.
+    backup = verified_backup("tuning")
+    value = root / "value"
+    plan = inspect_backup("restore_plan",backup)
+    assert "vm.swappiness 20 -> 60" in plan
+    transaction("restore",backup.name,plan+"x",fail="drift")
+    value.write_text("21\n")
+    inspect_backup("restore_plan",backup,False)
+    value.write_text("20\n")
+    (backup/"0").symlink_to(root/"value")
+    inspect_backup("restore_plan",backup,False)
+    (backup/"0").unlink()
+    manifest = backup / "manifest"
+    original = manifest.read_bytes()
+    manifest.write_text("0\t/etc/shadow\n")
+    inspect_backup("restore_plan",backup,False)
+    manifest.write_bytes(original)
+    transaction("restore",backup.name,plan)
+    assert value.read_text() == "60\n"
+    assert not (root/"etc/sysctl.d/99-zz-sentinel-swap.conf").exists()
+    inspect_backup("restore_plan",backup,False)
+    transaction("restore","../../",plan,fail="unsafe")
+    # Restore the previous file and simulate a mid-restore failure.
+    kernel_backup = verified_backup("kernel")
+    plan = inspect_backup("restore_plan",kernel_backup)
+    transaction("restore",kernel_backup.name,plan,fail="restore_error")
+    assert kptr.read_text() == "2\n" and dmesg.read_text() == "1\n" and kernel.exists()
+    transaction("restore",kernel_backup.name,plan)
+    assert kptr.read_text() == dmesg.read_text() == "0\n" and not kernel.exists()
+    net = next(d.parent for d in (root/"var/backups/sentinel").glob("*-network.*/0")
+               if (d.parent/"status").read_text().strip()=="verified")
+    plan = inspect_backup("restore_plan",net)
+    copy = net/"0"
+    content = copy.read_bytes()
+    copy.write_text("corrupted\n")
+    inspect_backup("restore_plan",net,False)
+    copy.write_bytes(content)
+    transaction("restore",net.name,plan)
+    assert config.read_bytes() == content and tcp.read_text() == "bbr\n"
+    (backup/"status").write_text("password=needle\n")
+    history = inspect_backup("history_rows")
+    assert "needle" not in history and "incomplete" in history and "restore." in history
+    print("Restore integrity, rollback, stale state and history tests passed")
     queue = root / "net.core.default_qdisc"
     queue.write_text("fq_codel\n")
     transaction("network", "queue", "random", "fq_codel", "ready", fail="unknown")
