@@ -12,6 +12,7 @@ persian_preview() {
     if [[ -t 1 && ${TERM:-dumb} != dumb ]] && command -v whiptail >/dev/null &&
         [[ $(locale charmap 2>/dev/null) == UTF-8 ]] && screen_size </dev/tty; then
         terminal_colors
+        export NEWT_COLORS="$NEWT_COLORS textbox=white,black acttextbox=white,black sellistbox=black,cyan actsellistbox=black,cyan"
         shown=$((height-9))
         while selected=$(whiptail --title "$heading" --ok-button 'انتخاب' --cancel-button 'بازگشت' \
             --menu "$preview" "$height" "$width" "$shown" "${entries[@]}" </dev/tty 3>&1 1>&2 2>&3); do
