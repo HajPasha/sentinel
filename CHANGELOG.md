@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 · Recovery rehearsal
+
+- Added [combined SSH and firewall tests](docs/testing.md#access-and-interruption-checks-for-015) on a disposable Ubuntu runner, with fresh login, timed recovery and reconnection.
+- Tested interruption and insufficient storage during swap creation. Production timer settings remain unchanged.
+
 ## 0.14.0 · Development
 
 - Added `--modules` and `--module ID`, a reviewed build manifest, a [contributor walkthrough](docs/modules.md) and a disposable sample module test.

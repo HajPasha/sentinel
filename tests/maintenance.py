@@ -19,7 +19,7 @@ stubs = r'''
 findmnt() { if [[ $1 == -no ]]; then echo ext4; else [[ $FAIL != verify ]]; fi; }
 df() { printf 'Avail\n10000\n'; }
 stat() { if [[ $2 == %a ]]; then command stat "$@"; else echo 0:600:1; fi; }
-dd() { :; }
+dd() { if [[ $FAIL == interrupt ]]; then kill -TERM "$$"; fi; }
 mkswap() { :; }
 swapon() { echo "$1 file 1024 0 -2" >> "$ROOT/proc/swaps"; }
 swapoff() {
@@ -99,6 +99,11 @@ with tempfile.TemporaryDirectory() as tmp:
     swaps.write_text("/swapfile file 1024 0 -2\n")
     first = root / "sentinel.swap"
     second = root / "sentinel-alt.swap"
+    transaction("swap", "none", "2048", fail="interrupt")
+    assert fst.read_text() == existing and not first.exists()
+    assert swaps.read_text() == "/swapfile file 1024 0 -2\n"
+    transaction("swap", "none", "65536", fail="space")
+    assert fst.read_text() == existing and not first.exists()
     transaction("swap", "none", "2048", fail="verify")
     assert fst.read_text() == existing and not first.exists()
     transaction("swap", "none", "2048")

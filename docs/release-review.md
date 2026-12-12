@@ -23,4 +23,4 @@ Keep the stable tag and public release pending until the maintainer explicitly a
 
 ## Evidence still needed from earlier modules
 
-Use the [swap record](swap.md) as the example. Complete source reviews for bootstrap, packages and timezone, DNS, archive mirrors, users and SSH, firewall and Fail2Ban, security baselines, networking, diagnostics, audit and recovery. Include the UI, profile parser, build and release workflows. Each record must explain privileges, state changes, safeguards, verification and recovery where applicable.
+Start with the [operator’s guide and source map](operations.md) and [swap record](swap.md). Check each supported package version during final review. Keep per-platform gaps explicit in the compatibility results.
