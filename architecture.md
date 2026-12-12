@@ -142,6 +142,10 @@ Planned CLI groups include the following.
 | v1.0.0 | Stable release | Verify the signed artifact, installation guide and recovery procedure |
 | v1.1.0+ | Docker, applications and advanced profiles | Review separately before adding new defaults |
 
+## Proposed feature: Sentinel Pulse
+
+[Sentinel Pulse design](docs/pulse.md) proposes opt-in cached login reports, host-specific security advisories and weekly maintenance statistics for the v0.7.0 audit and logging milestone. This is a proposal pending review, not an implemented capability or a completed milestone. Keep outbound notifications and other optional integrations outside the initial scope.
+
 ## Test and review policy
 
 Run Bash syntax checks, ShellCheck and regression tests on source modules and the generated script. Exercise malformed configuration, interrupted execution, low disk space, missing dependencies and repeat runs. Test changes to SSH, networking, swap and boot persistence on disposable virtual machines with console access.
