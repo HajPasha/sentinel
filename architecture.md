@@ -1,12 +1,12 @@
 # Sentinel architecture and roadmap
 
-[Project overview](README.md) · Approved design baseline · Target release **v1.0.0**
+[Project overview](README.md) · Design and review criteria · Target release **v1.0.0**
 
 This document records the intended behavior and review criteria. The tree below describes the planned repository. Mark a milestone complete only when its implementation and test evidence are available.
 
 ## Implementation status
 
-**v0.9.0 release candidate · 9 of 10 milestones delivered.** The signed v1.0.0 release remains. This count does not measure effort or production readiness.
+**v0.9.0 is the tested baseline.** The first nine milestones are preserved below. The revised path to stable includes six development milestones and a release rehearsal. See the [release checklist](docs/release-review.md) for evidence and outstanding work. A roadmap entry alone makes no support guarantee.
 
 The [guided setup and INI paths](docs/automation.md) share a planner for APT actions, tool groups and timezone decisions. Profiles default to preview. A change requires explicit unattended mode or interactive approval. A second check compares the plan inside the shared lock. The installer sends validated values to a fixed worker as positional arguments. SSH and firewall trials remain interactive.
 
@@ -144,6 +144,10 @@ The CLI groups below include both available and proposed options. Use `--help` t
 
 ## Release roadmap
 
+### Delivered through v0.9.0
+
+See the [changelog](CHANGELOG.md) for delivered scope and the [compatibility report](docs/compatibility.md) for test boundaries.
+
 | Target | Deliverable | Review checkpoint |
 | --- | --- | --- |
 | v0.1.0 | Core, detection, Whiptail and build | Standalone menu works in a narrow terminal and exits cleanly |
@@ -155,8 +159,31 @@ The CLI groups below include both available and proposed options. Use `--help` t
 | v0.7.0 | Audit, logging and recovery | Restore configuration from a manifest and check log redaction |
 | v0.8.0 | CLI and unattended operation | Interactive and INI plans agree, dry runs leave settings unchanged |
 | v0.9.0 | Release candidate | Publish platform test results and outstanding limitations |
-| v1.0.0 | Stable release | Verify the signed artifact, installation guide and recovery procedure |
-| v1.1.0+ | Docker, applications and advanced profiles | Review separately before adding new defaults |
+
+### Path to stable
+
+These are development targets. Record the change, primary sources, tests, recovery instructions and limitations for each step using the [evidence standard](docs/evidence.md). Keep the standalone installer usable without a source checkout.
+
+| Target | Deliverable | Review checkpoint |
+| --- | --- | --- |
+| v0.10.0 | Repository security and contribution process | Enforce critical checks, isolate untrusted builds from release credentials, pin actions, document private reporting and provide issue, PR and translation guidance |
+| v0.11.0 | Shared UI and internationalization | Use stable action IDs, data-only catalogs, English fallback, shared navigation and saved preferences. Compare structured plans independently of displayed text |
+| v0.12.0 | Persian workflows and community translation | Verify operational dialogs, warnings, confirmations and recovery in Persian and English. Validate placeholders, RTL, wide glyphs and mobile navigation. Provide a Korean starter catalog and contributor walkthrough |
+| v0.13.0 | Profiles and recovery | Save, load, compare and preview versioned choices. Preserve legacy profiles. Exclude secrets, keep access changes interactive and separate machine-specific restore data from portable preferences |
+| v0.14.0 | Module framework | Register reviewed modules at build time. Test a contributor example through discovery, planning, validation, execution, verification, status and applicable rollback. Keep external code loading out of the privileged path |
+| v0.15.0 | Compatibility and recovery | Repeat the platform matrix, test interrupted and failed changes, remote access recovery, swap through reboot and profile replay. Publish the exact scope, failures and unsupported configurations |
+| v1.0.0-rc.1 | Release rehearsal | Rebuild from a clean checkout, verify candidate signatures, attestations and checksums, test a documented install and recovery on disposable VMs, and record unresolved issues |
+| v1.0.0 | Stable release | Review the [release evidence](docs/release-review.md), obtain explicit maintainer approval, verify the final versioned bytes and provenance, then publish and check the download |
+
+### After stable
+
+| Target | Scope |
+| --- | --- |
+| v1.1.0 | Extend [Pulse](https://github.com/HajPasha/sentinel/pull/1) with opt-in cached login summaries, scheduled refresh and vendor advisory matching. Preserve offline operation and keep network requests out of login |
+| v1.2.0 | Sentinel Doctor, explainable local checks and configuration drift reports with user-approved corrections |
+| Future proposals | Offline bundles, optional regional sources, Docker, applications, advanced profiles and isolated extensions. Review each separately before enabling it |
+
+Use local processing by default. Document external contacts and obtain consent before optional downloads or diagnostics. Keep telemetry off. Preserve attribution for contributors, translators and upstream projects.
 
 ## Test and review policy
 
