@@ -1,0 +1,17 @@
+name: Translation or rendering
+description: Improve wording or report an untranslated screen
+body:
+  - type: input
+    attributes:
+      label: Language and screen
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Original text and proposed translation
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Terminal, dimensions and rendering issue
+      description: Remove any account details or host information from screenshots.

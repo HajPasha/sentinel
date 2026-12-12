@@ -1,0 +1,14 @@
+name: Feature proposal
+description: Suggest an improvement for server operators
+body:
+  - type: textarea
+    attributes:
+      label: What problem should Sentinel solve?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Suggested behavior and acceptance checks
+  - type: textarea
+    attributes:
+      label: Privileges, network use, privacy and rollback
