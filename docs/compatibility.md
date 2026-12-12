@@ -25,6 +25,10 @@ The reboot, SSH and host protection scenarios used Ubuntu 24.04 AMD64. The regre
 - [Host protection](https://github.com/HajPasha/sentinel/actions/runs/49003499439/job/150725531540) — Private namespaces isolated UFW changes and recovery, a Fail2Ban jail and a TCP default change and restore. The test parsed APT settings. Firewall-specific scheduling and SSH confirmation were simulated.
 - [Regression suite](https://github.com/HajPasha/sentinel/actions/runs/49003499439/job/150725531164) — Build reproducibility, ShellCheck, CLI and keyboard tests, wizard and profile agreement, backup validation and simulated failure cases.
 
+### Reboot test repeatability
+
+A [repeat run](https://github.com/HajPasha/sentinel/actions/runs/49004205578/job/150727802010) confirmed persistence but timed out after starting removal. The original log did not establish the cause. The [instrumented repeat](https://github.com/HajPasha/sentinel/actions/runs/49005319548/job/150731414162) used a dedicated serial port, captured recovery candidates synchronously and passed all five checkpoints with the same installer bytes. Keep monitoring repeated boots. Treat a missing checkpoint as a failed run.
+
 ## Limits before stable release
 
 Swap across reboot has coverage only on the Ubuntu 24.04 AMD64 guest. Additional work includes live DNS and mirror changes, BBR and queue persistence, SSH socket activation, TOTP enrollment and remote access through a provider firewall. A local pass cannot guarantee that you will retain remote access. Use a disposable clone, console and snapshot for those scenarios. Artifact signing and stable release verification remain open.
