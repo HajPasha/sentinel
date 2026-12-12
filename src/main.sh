@@ -9,6 +9,11 @@ main() {
         language_preference || :
     fi
     if [[ $language != en ]]; then export LC_CTYPE=C.UTF-8; fi
+    if [[ ${1:-} == --module ]]; then
+        [[ $# == 2 ]] || return 2
+        module_run "$2"
+        return
+    fi
     if (( $# > 1 )) || [[ ${1-} == --config || ${1-} == --unattended || ${1-} == --dry-run ]]; then
         setup_cli "$@" && return 0
         rc=$?
@@ -16,6 +21,7 @@ main() {
         return "$rc"
     fi
     case ${1-} in
+        --modules) module_list ;;
         --self-test) self_test ;;
         --config-example) config_example ;;
         --help|-h) usage ;;
@@ -32,7 +38,7 @@ main() {
             overview_text
             resource_text
             checks_text ;;
-        ''|--language|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark|--restore)
+        ''|--language|--profiles|--setup|--swap|--dns|--mirrors|--ssh|--firewall|--security|--fail2ban|--network|--benchmark|--restore)
             if [[ -z ${TERM:-} || $TERM == dumb ]] || ! ( : </dev/tty ) 2>/dev/null; then
                 echo "$need_tty" >&2
                 return 1

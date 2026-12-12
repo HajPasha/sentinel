@@ -18,10 +18,12 @@ trap 'rm -f "$tmp"' EXIT
     echo 'SENTINEL_INI'
     echo '}'
     python3 scripts/catalog.py || exit 1
-    for file in src/locales/{en,fa}.sh src/core/{detection,self-test,dialog,ui,config,recovery,changes,ssh-guard,protection}.sh src/modules/{packages,timezone,system,swap,dns,mirrors,users,ssh,firewall,fail2ban,security,network,diagnostics,audit}.sh src/main.sh; do
+    for file in src/locales/{en,fa}.sh src/core/{detection,self-test,dialog,ui,config,recovery,changes,ssh-guard,protection}.sh; do
         printf '\n# %s\n' "$file"
         cat "$file" || exit 1
     done
+    python3 scripts/modules.py || exit 1
+    cat src/main.sh || exit 1
 } > "$tmp"
 bash -n "$tmp"
 chmod 755 "$tmp"

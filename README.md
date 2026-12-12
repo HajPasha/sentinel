@@ -38,6 +38,14 @@ For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ub
 
 An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
 
+## Development features
+
+The pinned v0.9.0 sample above predates these features. To test the development version, use a reviewed checkout, verify the [build](#development) and run the generated script from `dist/`.
+
+- **Profiles** (item 14, `--profiles`) can save and compare portable setup choices. See [the profile guide](docs/automation.md#portable-profiles-in-development-builds-from-013).
+- **Modules** are registered at build time. List them with `--modules`. Try `--module pulse` or [build a sample contribution](docs/modules.md).
+- **Language** (item 13) saves an account preference. Use `--lang fa` before an interactive command to try Persian for one session.
+
 ## Preview or automate setup
 
 Use `bash sentinel.sh --setup --dry-run` to walk through setup without applying changes. Whiptail must already be installed for this preview.

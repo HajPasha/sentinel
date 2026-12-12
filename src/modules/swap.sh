@@ -73,6 +73,7 @@ tuning_change() {
     local path=/etc/sysctl.d/99-zz-sentinel-swap.conf
     [[ $1 =~ ^(0|[1-9][0-9]?|1[0-9][0-9]|200)$ ]] || return 1
     old_value=$(sysctl -n vm.swappiness)
+    [[ $# == 1 || $old_value == "$2" ]] || return 1
     save_config "$path"
     printf 'vm.swappiness = %s\n' "$1" > "$work/sysctl"
     printf 'vm.swappiness=%s\n' "$old_value" > "$work/revert"

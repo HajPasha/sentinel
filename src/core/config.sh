@@ -1,7 +1,7 @@
 # Read a bounded snapshot from one descriptor. The grammar is intentionally
 # smaller than general INI. No expansions, interpolation or arbitrary keys.
 config_read() {
-    local LC_ALL=C path=$1 mode=$2 data='' size owner perms section=no
+    local LC_ALL=C path=$1 mode=$2 data='' size owner perms section=no schema='' memory=''
     local line key value number=0 fd meta pid=$BASHPID
     [[ -f $path && -r $path && ! -L $path ]] || {
         echo 'Config must be a readable regular file, without a symlink.' >&2; return 2
@@ -36,12 +36,19 @@ config_read() {
         key=${BASH_REMATCH[1]}
         value=${BASH_REMATCH[2]}
         case $key in
+            version) if [[ -z $schema && $value == 1 ]]; then schema=$value; continue; fi ;;
+            swappiness)
+                if [[ -z $memory && $value =~ ^(keep|0|[1-9][0-9]?|1[0-9][0-9]|200)$ ]]; then
+                    memory=$value; continue
+                fi ;;
             apt) if [[ -z $requested_apt ]]; then requested_apt=$value; continue; fi ;;
             tools) if [[ -z $group ]]; then group=$value; continue; fi ;;
             timezone) if [[ -z $requested_tz ]]; then requested_tz=$value; continue; fi ;;
         esac
         echo "Unknown or duplicate key on line $number." >&2; return 2
     done <<< "$data"
+    if [[ -n $memory && $schema != 1 ]]; then echo "Missing profile version." >&2; return 2; fi
+    profile_swap=${memory:-keep}
     if [[ -z $requested_apt || -z $group || -z $requested_tz ]]; then
         echo 'The [setup] section requires apt, tools and timezone.' >&2
         return 2
@@ -49,15 +56,24 @@ config_read() {
 }
 
 config_setup() {
+    local profile_swap=keep profile_review profile_live out=${3:-}
     local path=$1 mode=$2 requested_apt='' group='' requested_tz='' apt_mode tz plan
     local -a packages=()
     config_read "$path" "$mode" || return 2
     detect_system
-    setup_plan batch || return $?
-    printf '%s\n' "$plan"
+    profile_plan || return $?
+    if [[ $mode == export ]]; then
+        profile_write "$out" || { echo 'Cannot export. Use a new filename in a trusted directory.' >&2; return 1; }
+        echo 'Profile saved. No server settings changed.'
+        return 0
+    fi
+    printf '%s\n' "$profile_review"
     if [[ $mode == preview ]]; then
         echo 'Dry run. No changes applied.'
         return 0
+    fi
+    if [[ $profile_swap != keep ]]; then
+        echo 'Swappiness requires --profiles and interactive confirmation.' >&2; return 2
     fi
     if [[ $apt_mode == keep && $tz == keep ]]; then return 0; fi
     if (( EUID != 0 )); then
@@ -68,9 +84,13 @@ config_setup() {
 }
 
 setup_cli() {
-    local path='' setup=no dry=no apply=no mode=preview
+    local path='' out='' setup=no dry=no apply=no mode=preview
     while (( $# )); do
         case $1 in
+            --export-profile)
+                if [[ -n $out || -z ${2-} || $2 == -* ]]; then return 2; fi
+                out=$2
+                shift ;;
             --config)
                 if [[ -n $path || -z ${2-} || $2 == -* ]]; then return 2; fi
                 path=$2
@@ -82,12 +102,16 @@ setup_cli() {
         esac
         shift
     done
+    if [[ -n $out ]]; then
+        [[ $dry == no && $apply == no && $setup == no && -n $path ]] || return 2
+        mode='export'
+    fi
     if [[ $apply == yes ]]; then
         [[ $dry == no && -n $path ]] || return 2
         mode=apply
     fi
     if [[ -n $path ]]; then
-        config_setup "$path" "$mode"
+        config_setup "$path" "$mode" "$out"
     elif [[ $dry == yes && $setup == yes ]]; then
         setup_preview_tty
     else return 2; fi

@@ -26,6 +26,8 @@ The [shared dialog layer](docs/translation.md) supports operational Persian menu
 
 Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Additional VM validation and recovery support for other configuration types remain pending.
 
+[Portable profiles](docs/automation.md) can save setup selections and a separately confirmed swappiness choice. The [module manifest](src/modules.json) drives a fixed dispatcher. Read the [module guide](docs/modules.md) before registering a contribution.
+
 ## User experience
 
 The opening screen shows the operating system, architecture, virtualization, memory, swap, storage and timezone. Give users separate choices for fresh setup and maintenance. Both workflows inspect existing state. A fresh setup never authorizes wiping server data.
