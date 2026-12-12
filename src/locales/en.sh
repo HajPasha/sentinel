@@ -1,7 +1,7 @@
 # English strings for the terminal and plain-text views.
 usage() {
     printf 'Sentinel %s | Server overview and guided setup\n' "$VERSION"
-    printf '%s\n' 'Usage: sentinel.sh [--setup | --swap | --dns | --mirrors | --ssh | --firewall | --security | --fail2ban | --network | --network-info | --benchmark | --persian-preview | --persian-whiptail | --audit | --pulse | --weekly-report | --logs | --restore | --info | --version | --help]' \
+    printf '%s\n' 'Usage: sentinel.sh [--setup | --swap | --dns | --mirrors | --ssh | --firewall | --security | --fail2ban | --network | --network-info | --benchmark | --persian-preview | --persian-whiptail | --audit | --pulse | --weekly-report | --logs | --restore | --self-test | --info | --version | --help]' \
         '       sentinel.sh --config FILE [--dry-run | --unattended]' \
         '       sentinel.sh --setup --dry-run | --config-example' \
         'Config files default to preview. Only --unattended applies a config.' \

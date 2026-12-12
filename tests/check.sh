@@ -2,8 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app=dist/sentinel.sh
+(cd dist && sha256sum -c SHA256SUMS)
 before=$(sha256sum "$app")
 bash scripts/build.sh
+(cd dist && sha256sum -c SHA256SUMS)
+"$app" --self-test
 [[ $(sha256sum "$app") == "$before" ]]
 for file in src/*.sh src/*/*.sh scripts/*.sh tests/*.sh tests/integration/*.sh "$app"; do
     bash -n "$file"

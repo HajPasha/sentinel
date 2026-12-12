@@ -21,6 +21,7 @@ check_swap() {
 boot=$(cat /proc/sys/kernel/random/boot_id)
 if [[ ! -e /root/first-boot ]]; then
     bash "$app" --version
+    bash "$app" --self-test
     awk '/MemTotal/ {print "Guest RAM (KiB)",$2; exit !($2>1600000 && $2<=2097152)}' /proc/meminfo
     grep '^PRETTY_NAME=' /etc/os-release
     [[ $(managed_swap) == none ]]

@@ -24,6 +24,8 @@ snapshot() {
     sudo find /var/backups -maxdepth 1 -name 'sentinel-time.*' | sort
 }
 snapshot > "$work/before"
+(cd dist && sha256sum -c SHA256SUMS)
+bash dist/sentinel.sh --self-test </dev/null
 bash dist/sentinel.sh --dry-run --config "$work/setup.ini" </dev/null | tee "$work/review"
 grep -Fq 'Asia/Tehran' "$work/review"
 snapshot > "$work/after"

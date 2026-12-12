@@ -17,7 +17,7 @@ trap 'rm -f "$tmp"' EXIT
     cat config/example.ini
     echo 'SENTINEL_INI'
     echo '}'
-    for file in src/locales/{en,fa}.sh src/core/{detection,ui,config,recovery,changes,ssh-guard,protection}.sh src/modules/{packages,timezone,system,swap,dns,mirrors,users,ssh,firewall,fail2ban,security,network,diagnostics,audit}.sh src/main.sh; do
+    for file in src/locales/{en,fa}.sh src/core/{detection,self-test,ui,config,recovery,changes,ssh-guard,protection}.sh src/modules/{packages,timezone,system,swap,dns,mirrors,users,ssh,firewall,fail2ban,security,network,diagnostics,audit}.sh src/main.sh; do
         printf '\n# %s\n' "$file"
         cat "$file" || exit 1
     done
@@ -25,3 +25,11 @@ trap 'rm -f "$tmp"' EXIT
 bash -n "$tmp"
 chmod 755 "$tmp"
 mv "$tmp" dist/sentinel.sh
+(
+    cd dist
+    digest=$(mktemp .checksum.XXXXXX)
+    trap 'rm -f "$digest"' EXIT
+    sha256sum sentinel.sh > "$digest"
+    chmod 644 "$digest"
+    mv -fT "$digest" SHA256SUMS
+)

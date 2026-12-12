@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not markers.exists(), (args,markers.read_text())
         return proc.stdout
 
+    result = run("--self-test")
+    assert b"PASS Local preflight complete" in result and b"Host:" not in result
     assert run("--config-example") == example
     ini.write_bytes(example)
     ini.chmod(0o600)
@@ -63,3 +65,18 @@ with tempfile.TemporaryDirectory() as tmp:
         run("--config",ini,expected=2)
     assert set(root.glob("*.ini")) == {ini}
 print("CLI flags, dry runs, private files, malformed values, missing fields and injection cases passed")
+
+# The self-test must still work without Whiptail, sudo or network clients.
+with tempfile.TemporaryDirectory() as tmp:
+    import shutil
+    root = Path(tmp)
+    for name in ("bash", "awk", "cat", "date", "df", "dpkg-query", "flock", "grep", "nproc",
+                 "readlink", "stat", "uname"):
+        (root/name).symlink_to(shutil.which(name))
+    env = dict(os.environ, PATH=tmp, TERM="dumb")
+    result = subprocess.run([app,"--self-test"], env=env, capture_output=True, check=True, timeout=8)
+    assert b"Whiptail absent" in result.stdout
+    (root/"flock").unlink()
+    result = subprocess.run([app,"--self-test"], env=env, capture_output=True, timeout=8)
+    assert result.returncode == 1 and b"FAIL Missing commands flock" in result.stdout
+print("Self-test ran offline without sudo or Whiptail and detected a missing prerequisite")

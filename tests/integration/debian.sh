@@ -8,6 +8,8 @@ apt-get -o Acquire::Retries=2 install -y --no-install-recommends python3-pexpect
 cd /repo
 echo "Testing $(dpkg --print-architecture) Debian $(cat /etc/debian_version)"
 runuser -u nobody -- bash -ec '
+    (cd dist && sha256sum -c SHA256SUMS)
+    bash dist/sentinel.sh --self-test
     bash dist/sentinel.sh --info | grep -Fx "Target OS and CPU: yes"
     bash dist/sentinel.sh --config config/example.ini --dry-run
     python3 tests/menu.py

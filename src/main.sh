@@ -8,6 +8,7 @@ main() {
         return "$rc"
     fi
     case ${1-} in
+        --self-test) self_test ;;
         --config-example) config_example ;;
         --help|-h) usage ;;
         --version|-V) echo "$title" ;;
