@@ -5,7 +5,7 @@ choose_timezone() {
         keep|select) return 0 ;;
         Iran) requested_tz=Asia/Tehran ;;
         custom)
-            requested_tz=$(whiptail --title "Timezone" --inputbox "Example: Europe/Paris" \
+            requested_tz=$(ui_dialog --title "Timezone" --inputbox "Example: Europe/Paris" \
                 "$height" "$width" 3>&1 1>&2 2>&3) || return 1
             valid_zone "$requested_tz" || { notice "Unknown timezone. Setup cancelled."; return 1; } ;;
     esac

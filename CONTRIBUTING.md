@@ -2,7 +2,7 @@
 
 Welcome. A corrected Persian phrase, a reproducible installation issue or a clearer recovery step can help someone keep access to a server. You can contribute without writing Bash.
 
-- **Translation** — Open a translation issue with the screen, source label, suggested wording and locale. Include terminal dimensions and whether text is reversed, clipped or separated. A cropped, redacted screenshot helps. Until catalog support lands, maintainers can integrate the wording for you.
+- **Translation** — Open a translation issue with the screen, source label, suggested wording and locale. Include terminal dimensions and whether text is reversed, clipped or separated. A cropped, redacted screenshot helps. Or [edit a translation catalog](docs/translation.md) directly.
 - **Documentation** — Check the relevant version of the vendor manual. Add a link beside the step, distinguish project defaults and record what you actually tested. See the [evidence guide](docs/evidence.md).
 - **Bug** — Give the version, architecture, expected behavior, safe reproduction and recovery outcome. Route sensitive reports through [SECURITY.md](SECURITY.md).
 - **Feature** — Describe one user problem, the least privileged solution, costs and how a user cancels or recovers. Discuss new external connections, elevated privileges or automatic changes before implementation.

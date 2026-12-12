@@ -6,7 +6,7 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.9.0 is the tested baseline.** The first nine milestones are preserved below. The revised path to stable includes six development milestones and a release rehearsal. See the [release checklist](docs/release-review.md) for evidence and outstanding work. A roadmap entry alone makes no support guarantee.
+**v0.9.0 is the original compatibility baseline.** The first nine milestones are preserved below. The revised path to stable includes six development milestones and a release rehearsal. See the [release checklist](docs/release-review.md) for evidence and outstanding work. A roadmap entry alone makes no support guarantee.
 
 The [guided setup and INI paths](docs/automation.md) share a planner for APT actions, tool groups and timezone decisions. Profiles default to preview. A change requires explicit unattended mode or interactive approval. A second check compares the plan inside the shared lock. The installer sends validated values to a fixed worker as positional arguments. SSH and firewall trials remain interactive.
 
@@ -22,7 +22,7 @@ Entry 11 handles [network defaults and bounded tests](docs/network.md). The dire
 
 Entry 12 covers [local Pulse and Lynis reports, private transaction history and scoped recovery](docs/audit.md). On-demand Pulse reads local state and dpkg history. Scheduled reports, login integration and advisory feeds remain proposals. Recovery checks the manifest, pre-change copies, live values and post-change checksums for single-file sysctl changes. Ubuntu CI exercises a TCP change and restore in a private network namespace. Offline fixtures cover drift, recovery after failed writes and redacted report output.
 
-The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. Native mode was confirmed on one Android SSH client. The preview has no task dispatch or package installation.
+The [shared dialog layer](docs/translation.md) supports operational Persian menus and per-account language selection. The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. Native mode was confirmed on one Android SSH client. The preview has no task dispatch or package installation.
 
 Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Additional VM validation and recovery support for other configuration types remain pending.
 

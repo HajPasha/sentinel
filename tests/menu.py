@@ -8,7 +8,7 @@ for size in [(14, 36), (24, 80)]:
                        dimensions=size, encoding="utf-8", timeout=10) as terminal:
         for i, marker in enumerate(["Kernel", "RAM total", "Reboot marker"]):
             terminal.expect_exact("Choose a task")
-            terminal.send("\x1bOB" * i + "\r")
+            terminal.send("\x1bOB" * min(i, 1) + "\r")
             terminal.expect_exact(marker)
             terminal.send("\t\r")
         terminal.expect_exact("Choose a task")

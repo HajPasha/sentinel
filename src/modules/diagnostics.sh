@@ -87,8 +87,8 @@ diagnostic_menu() {
         { [[ $test != ping ]] && [[ ! -x /usr/bin/python3 ]]; }; then
         notice "Missing prerequisite. Tests require timeout and either ping or Python 3."; return 0
     fi
-    whiptail --title "Review test" --scrolltext --msgbox "$plan"$'\n'"10 second timeout. This may affect active workloads." "$height" "$width" &&
-        whiptail --title "Diagnostics" --defaultno --yesno "Run this test now?" "$height" "$width" || return 0
+    ui_dialog --title "Review test" --scrolltext --msgbox "$plan"$'\n'"10 second timeout. This may affect active workloads." "$height" "$width" &&
+        ui_dialog --title "Diagnostics" --defaultno --yesno "Run this test now?" "$height" "$width" || return 0
     if result=$(diagnostic_run "$test" 2>&1); then notice "$result"
     else notice "Test failed or timed out."$'\n'"$result"; return 1; fi
 }
