@@ -4,7 +4,9 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.3.0 · Preview** — Inspect a server without sudo, or opt into package, timezone, swap, DNS and APT mirror changes. Test on a disposable VM before production use. SSH and firewall management are planned.
+> **v0.4.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors and SSH access trials are available. Test on a disposable VM before production use.
+
+**Roadmap progress** · 4 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
 
 ## Try the preview
 
@@ -36,6 +38,14 @@ Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your re
 4. Read the plan and press Tab to reach Next. The final confirmation defaults to **No**. Skipping everything requires no privileges.
 
 Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services and cannot be undone by this preview. On failure, review completed steps before retrying. The package and timezone wizard does not roll back automatically.
+
+## SSH access
+
+Select **8 · SSH access** or run `bash sentinel.sh --ssh`. Prepare a non-root administrator, import one verified SSH public key from a paste, a local account or GitHub, and review the SSH trial. Account and key changes are independent of trial rollback.
+
+**Keep your existing connection and provider console available.** The trial requires a fresh direct SSH login and sudo confirmation within five minutes. Confirmation disables root SSH and password-only logins server-wide. Optional TOTP adds a second prompt alongside the normal PAM password for the chosen key holder. The rollback timer does not survive a reboot.
+
+[Read the complete SSH trial and recovery guide before applying changes](docs/ssh.md).
 
 ## Maintenance tools
 
@@ -103,7 +113,7 @@ Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. Th
 
 The [architecture and roadmap](architecture.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
 
-Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes.
+Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI and real keyboard navigation on two terminal sizes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow also tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM.
 
 Feedback on the design is welcome. When sharing a terminal transcript, remove credentials, recovery codes, addresses and host identifiers. Report security issues privately to the maintainer.
 

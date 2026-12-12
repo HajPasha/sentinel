@@ -84,11 +84,15 @@ trap 'echo "Fixture error: ${FUNCNAME[*]} at $LINENO, $BASH_COMMAND" >&2' ERR
     return functions.replace('ssh_policy_entry "$@"', stubs + '\nssh_policy_entry "$@"')
 
 
-def connect(p, command, **kw):
-    return sp.run(["ssh", "-F", "/dev/null", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3",
+def client_args(p, command):
+    return ["ssh", "-F", "/dev/null", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3",
                    "-o", "StrictHostKeyChecking=yes", "-o", f"UserKnownHostsFile={root}/known",
                    "-o", "IdentitiesOnly=yes", "-p", str(p), "-i", str(root / "client"),
-                   f"{user}@127.0.0.1", command], check=False, timeout=15, text=True, **kw)
+                   f"{user}@127.0.0.1", command]
+
+
+def connect(p, command, **kw):
+    return sp.run(client_args(p, command), check=False, timeout=15, text=True, **kw)
 
 
 with tempfile.TemporaryDirectory() as name:
@@ -141,7 +145,16 @@ PidFile {root}/daemon.pid
         wait_until(lambda: snippet.read_bytes() == saved)
         time.sleep(1)
         assert connect(second, "true").returncode == 0
-        print("Verified SSH confirmation, port migration and rollback", "systemd" if live else "local")
+        # A shell that predates a new same-port trial cannot cancel its timer.
+        with sp.Popen(client_args(second, f"echo connected; read -r line; {proof}"),
+                      stdin=sp.PIPE, stdout=sp.PIPE, text=True) as stale:
+            assert stale.stdout.readline().strip() == "connected"
+            run(start)
+            stale.communicate(input="continue\n", timeout=10)
+            assert stale.returncode != 0, "pre-trial shell was able to confirm"
+        assert connect(second, proof).returncode == 0
+        print("Verified SSH confirmation, stale session rejection, port migration and rollback",
+              "systemd" if live else "local")
     finally:
         if (root / "daemon.pid").exists():
             sp.run(sudo + ["kill", "-TERM", (root / "daemon.pid").read_text().strip()], check=False)

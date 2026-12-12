@@ -64,7 +64,11 @@ ssh_refresh() {
         systemctl daemon-reload || return 1
         systemctl restart ssh.socket ssh.service || return 1
     else
-        systemctl reload ssh.service || systemctl start ssh.service || return 1
+        if systemctl is-active --quiet ssh.service; then
+            systemctl reload ssh.service || return 1
+        else
+            systemctl start ssh.service || return 1
+        fi
     fi
 }
 
@@ -161,6 +165,7 @@ ssh_resume() {
     systemctl is-active --quiet "$unit.timer"
     trap ssh_abort EXIT
     trap 'exit 1' INT TERM HUP
+    ssh_validate trial
     ssh_activate final
     systemctl is-active --quiet "$unit.timer"
     ssh_finish confirmed

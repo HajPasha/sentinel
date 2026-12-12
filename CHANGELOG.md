@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 · Preview
+
+- Added `--ssh` and menu entry 8 for local sudo accounts, public key installation and SSH access trials.
+- Review SHA256 fingerprints for pasted keys, local authorized keys and GitHub profile keys. Skip restricted entries and duplicates.
+- Support optional TOTP alongside the key and PAM password, SSH port migration and an opt-in UFW allowance.
+- Require a new SSH session and sudo to confirm. Arm a five-minute systemd recovery timer before changing access.
+- Test loopback SSH confirmation, session age, port changes and recovery in isolation. See [SSH limits and recovery](docs/ssh.md).
+
 ## 0.3.0 · Preview
 
 - Added `--swap`, `--dns` and `--mirrors` with independent review and confirmation.

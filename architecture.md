@@ -6,7 +6,11 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-The v0.3.0 preview has seven menu entries. Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Live VM validation and the general restore command remain pending.
+**v0.4.0 preview · 4 of 10 milestones delivered.** Six milestones remain through v1.0.0. This count does not measure effort or production readiness.
+
+The eighth menu entry handles [SSH accounts, keys and timed trials](docs/ssh.md). The SSH guard uses a separate lock and root-only recovery helpers. It checks the sudo identity, the age of a root-owned OpenSSH session process and the local TCP port before committing a policy. The recovery test uses a separate localhost daemon and shortens the timer to 15 seconds on Ubuntu CI. Live TOTP enrollment, UFW and socket activation still require VM coverage.
+
+Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Live VM validation and the general restore command remain pending.
 
 ## User experience
 
@@ -39,6 +43,7 @@ sentinel/
 │   ├── core/
 │   │   ├── ui.sh
 │   │   ├── changes.sh
+│   │   ├── ssh-guard.sh
 │   │   ├── detection.sh
 │   │   ├── validation.sh
 │   │   ├── logging.sh

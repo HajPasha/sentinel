@@ -328,7 +328,11 @@ ssh_refresh() {
         systemctl daemon-reload || return 1
         systemctl restart ssh.socket ssh.service || return 1
     else
-        systemctl reload ssh.service || systemctl start ssh.service || return 1
+        if systemctl is-active --quiet ssh.service; then
+            systemctl reload ssh.service || return 1
+        else
+            systemctl start ssh.service || return 1
+        fi
     fi
 }
 
@@ -425,6 +429,7 @@ ssh_resume() {
     systemctl is-active --quiet "$unit.timer"
     trap ssh_abort EXIT
     trap 'exit 1' INT TERM HUP
+    ssh_validate trial
     ssh_activate final
     systemctl is-active --quiet "$unit.timer"
     ssh_finish confirmed
@@ -1123,6 +1128,9 @@ ssh_preflight() {
             fi
         fi
     fi
+    if ! grep -Fxq 'pubkeyauthentication yes' <<<"$current"; then
+        echo "Enable and test public key authentication first." >&2; return 1
+    fi
     methods=$(awk '$1=="authenticationmethods"{print $2}' <<<"$current")
     [[ $methods == any || $methods == publickey ]] || { echo "Custom authentication policy detected." >&2; return 1; }
     if grep -Eiq '^[[:space:]]*(Match|Include[[:space:]]+[^/])' /etc/ssh/sshd_config; then
@@ -1137,6 +1145,13 @@ ssh_preflight() {
     done
     socket_change=no
     if [[ $port != "$old_port" ]]; then
+        for conf in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
+            [[ -f $conf && $conf != "$snippet" ]] || continue
+            if grep -Eiq '^[[:space:]]*Port[[:space:]=]' "$conf"; then
+                echo "Port explicitly set in $conf. Keep the current port or review it first." >&2
+                return 1
+            fi
+        done
         [[ -z $(ss -Hltn "sport = :$port") ]] || { echo "New port is busy." >&2; return 1; }
         if systemctl is-active --quiet ssh.socket; then
             [[ $(systemctl show -p KillMode --value ssh.service) == process ]] || return 1
