@@ -4,9 +4,9 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.6.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults and diagnostics are available. Test on a disposable VM before production use.
+> **v0.7.0 · Preview** — Inspect a server without sudo. Guided setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults, diagnostics, audit reports and selected sysctl restores are available. Test on a disposable VM before production use.
 
-**Roadmap progress** · 6 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
+**Roadmap progress** · 7 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
 
 ## Try the preview
 
@@ -34,9 +34,15 @@ Use **11 · Network** to review TCP and queue defaults, including BBR where avai
 
 [Network controls, limits and recovery](docs/network.md)
 
+## Audit and recovery
+
+Open **12 · Audit + recovery** or use `bash sentinel.sh --pulse` for local health and weekly package activity. Run `bash sentinel.sh --audit` to include readable Lynis results. The reports run on demand. No login hook or advisory feeds are enabled.
+
+Use `--logs` to inspect private transaction history. The `--restore` wizard supports verified v0.7+ changes to swappiness, kernel hardening, TCP and default queues. Review the [scope and recovery limits](docs/audit.md) before restoring.
+
 ## Persian display preview
 
-Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. The working setup menus remain in English.
+Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. This mode lets your SSH client render right-to-left text. If your client needs pre-shaped letters, try `--persian-whiptail`. The working setup menus remain in English.
 
 [راهنمای نمایش فارسی و انتخاب قلم](docs/persian.md)
 

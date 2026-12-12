@@ -1,21 +1,27 @@
 # پیش‌نمایش فارسی
 
-برای بررسی نمایش حروف فارسی در پایانه، دستور زیر را اجرا کنید. این پیش‌نمایش هیچ بسته‌ای نصب نمی‌کند و تنظیمات سرور را تغییر نمی‌دهد.
+اگر نوشته‌ها در گوشی وارونه دیده می‌شوند، نسخهٔ جدید را بگیرید و دستور زیر را اجرا کنید. در این حالت، متن فارسی به ترتیب طبیعی به پایانه فرستاده می‌شود و نمایش راست‌به‌چپ را برنامهٔ اتصال شما انجام می‌دهد.
 
 ```bash
 bash sentinel.sh --persian-preview
 ```
 
-قلم را در برنامه‌ای انتخاب کنید که با آن به سرور وصل می‌شوید. برای پایانهٔ متنی، «وزیر کد» را امتحان کنید. اگر حروف جدا یا وارونه دیده می‌شوند، نمایش متن راست‌به‌چپ و اتصال حروف را در برنامه بررسی کنید. برای خروج از فهرست، «بازگشت» را انتخاب کنید.
+با کلیدهای بالا و پایین یا کلیدهای J و K در فهرست حرکت کنید. با کلید Enter جزئیات را ببینید و با همان کلید برگردید. برای خروج کلید Q را بزنید.
 
-این نسخه فقط نمونهٔ نمایش فارسی است. مراحل اجرایی و پیام‌های تأیید همچنان انگلیسی هستند.
+عنوان صفحه باید «مدیریت سرور» و گزینهٔ چهارم «راه‌اندازی گام‌به‌گام» باشد. اگر حروف جدا یا وارونه دیده می‌شوند، حالت دوم را امتحان کنید.
 
-## Test your terminal
+```bash
+bash sentinel.sh --persian-whiptail
+```
 
-The preview displays sample menu labels. Selecting **11** shows the network labels. No entry runs an administrative action. Whiptail opens in a UTF-8 terminal with at least 36 columns and 14 rows when already installed. Otherwise the preview prints plain text. Pipe the output through `cat` to compare plain text with the dialog.
+این دو حالت فقط برای بررسی نمایش فارسی هستند. هیچ بسته‌ای نصب نمی‌کنند و تنظیمات سرور را تغییر نمی‌دهند. مراحل اجرایی و پیام‌های تأیید همچنان انگلیسی هستند.
 
-1. Choose a font on the computer or phone running your SSH client. [Vazir Code](https://github.com/rastikerdar/vazir-code-font) is a monospaced option from an archived project. [Vazirmatn](https://github.com/rastikerdar/vazirmatn) works well in browser layouts and clients that support proportional fallback.
-2. Check that the top item reads **مشخصات سرور** with connected letters, the item numbers stay in order and the borders align.
-3. If one mode displays incorrectly, compare another terminal profile. Some Whiptail builds already shape and reorder Persian text. A second pass by the client can reverse it again. Installing a font on the VPS cannot select the font in a remote SSH client.
+## Choose a display mode
 
-Thanks to Saber Rastikerdar and the font contributors. The standalone script contains no bundled fonts.
+- **Native** (`--persian-preview`) sends each label as one uninterrupted UTF-8 string in logical order. The terminal handles direction and shaping. Navigation hints and the selection counter stay on a separate line.
+- **Whiptail** (`--persian-whiptail`) is an alternative for terminals without native shaping. Some builds reorder the text before sending it. A client applying a second pass may reverse the letters. This mode falls back to native display if Whiptail or a UTF-8 locale is missing.
+- Both modes use plain text for piped output or terminals smaller than 36 columns by 14 rows. The preview has no administrative actions. Select item 11 or 12 for sample details.
+
+Choose the font in your local SSH client if supported. [Vazir Code](https://github.com/rastikerdar/vazir-code-font) is a monospaced option from an archived project. [Vazirmatn](https://github.com/rastikerdar/vazirmatn) works well in browser layouts. Changing the server font cannot select a remote client's typeface.
+
+Thanks to Saber Rastikerdar and the font contributors. Sentinel bundles no fonts.

@@ -6,7 +6,7 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.6.0 preview · 6 of 10 milestones delivered.** Four milestones remain through v1.0.0. This count does not measure effort or production readiness.
+**v0.7.0 preview · 7 of 10 milestones delivered.** Three milestones remain through v1.0.0. This count does not measure effort or production readiness.
 
 The eighth menu entry handles [SSH accounts, keys and timed trials](docs/ssh.md). The SSH guard uses a separate lock and root-only recovery helpers. It checks the sudo identity, the age of a root-owned OpenSSH session process and the local TCP port before committing a policy. The recovery test uses a separate localhost daemon and shortens the timer to 15 seconds on Ubuntu CI. Live TOTP enrollment and SSH socket activation still require VM coverage.
 
@@ -16,9 +16,11 @@ Ubuntu CI applies UFW rules to a private network namespace, tests restore helper
 
 Entry 11 handles [network defaults and bounded tests](docs/network.md). The direct report is local and unprivileged. TCP and queue transactions share the kernel rollback path. Fixtures cover module approval, changed state, verification failure, resource limits and unavailable controls. The Ubuntu integration job exercises a separate network namespace when CUBIC is registered. BBR module loading, real queue changes and reboot persistence still need VM tests.
 
-The [Persian display preview](docs/persian.md) exercises static labels only. The terminal client controls fonts. The preview has no task dispatch or package installation.
+Entry 12 covers [local Pulse and Lynis reports, private transaction history and scoped recovery](docs/audit.md). On-demand Pulse reads local state and dpkg history. Scheduled reports, login integration and advisory feeds remain proposals. Recovery checks the manifest, pre-change copies, live values and post-change checksums for single-file sysctl changes. Ubuntu CI exercises a TCP change and restore in a private network namespace. Offline fixtures cover drift, recovery after failed writes and redacted report output.
 
-Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Live VM validation and the general restore command remain pending.
+The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. The preview has no task dispatch or package installation.
+
+Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Additional VM validation and recovery support for other configuration types remain pending.
 
 ## User experience
 
@@ -51,6 +53,7 @@ sentinel/
 │   ├── core/
 │   │   ├── ui.sh
 │   │   ├── changes.sh
+│   │   ├── recovery.sh
 │   │   ├── protection.sh
 │   │   ├── ssh-guard.sh
 │   │   ├── detection.sh

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 · Preview
+
+- Fixed reversed Persian labels on clients that already reorder text by sending logical UTF-8 directly. Keep `--persian-whiptail` for the older rendering path.
+- Added local `--pulse`, `--weekly-report` and `--audit` with bounded package history and a redacted summary of existing Lynis results.
+- Added `--logs` and reviewed `--restore` for eligible sysctl transactions with checksums and change detection.
+- Tested keyboard navigation, backup integrity, live-value mismatches, failed restore writes and TCP recovery in a private network namespace.
+
 ## 0.6.0 · Preview
 
 - Added `--network-info` and `--network` for local inspection, supported TCP defaults and queue choices with verification and error recovery.
