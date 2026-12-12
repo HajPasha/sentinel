@@ -6,7 +6,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 > **v0.9.0 · Release candidate** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
 >
-> 9 of 10 [milestones](architecture.md#release-roadmap) delivered. The signed stable release is still ahead. Use disposable VMs for changes until you have tested your configuration and recovery path.
+> The [revised roadmap](architecture.md#release-roadmap) tracks the work remaining before v1.0.0. See the [release checklist](docs/release-review.md) and [documentation standard](docs/evidence.md). Use disposable VMs for changes until you have tested your configuration and recovery path.
 
 ## Test your server
 
@@ -111,6 +111,8 @@ These run individually from the menu or via the following flags. They are separa
 | 7 | `bash sentinel.sh --mirrors` | Compare signed archive metadata for international mirrors, optionally including Iran |
 
 ### Swap
+
+[How Sentinel manages swap, with Ubuntu references and reboot evidence](docs/swap.md)
 
 On a systemd host or VM with ext4 or XFS, choose 256–65536 MiB. Keep at least 1 GiB of disk space free after allocation. If you already have enough swap, use **Show all swap** and leave it alone. Creating a file adds to existing capacity.
 
