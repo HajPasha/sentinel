@@ -2,6 +2,7 @@
 # Disposable GitHub-hosted Ubuntu runner only. Never invoke against a VPS.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted && $EUID != 0 ]]
+echo "Testing $(dpkg --print-architecture) $(grep ^PRETTY_NAME= /etc/os-release)"
 before=$(timedatectl show -p Timezone --value)
 [[ -n $before && $before != Asia/Tehran ]]
 work=$(mktemp -d)

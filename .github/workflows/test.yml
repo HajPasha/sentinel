@@ -1,5 +1,5 @@
 name: Check Sentinel
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y shellcheck whiptail python3-pexpect
       - run: PATH=/usr/bin:/bin bash tests/check.sh
   ssh-recovery:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -24,7 +24,7 @@ jobs:
           sudo install -d -m 755 /run/sshd
           python3 tests/ssh-loopback.py
   protection:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
@@ -33,10 +33,38 @@ jobs:
       - name: Check firewall recovery in private network and mount namespaces
         run: sudo unshare --net --mount --propagation private bash tests/integration/firewall.sh "$RUNNER_ENVIRONMENT"
   unattended-setup:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm, ubuntu-24.04, ubuntu-24.04-arm, ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - name: Verify setup preview, real application and repeat run on a disposable VM
         run: bash tests/integration/setup.sh
+
+  debian:
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        version: [12, 13]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo:ro" debian:${{ matrix.version }}-slim bash /repo/tests/integration/debian.sh
+  swap-reboot:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils genisoimage acl ubuntu-keyring
+      - name: Boot Ubuntu 24.04 with 2 GiB and test swap through reboot and recovery
+        run: bash tests/integration/qemu.sh
