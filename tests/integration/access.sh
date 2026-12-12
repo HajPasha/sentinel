@@ -66,9 +66,14 @@ admin_run() {
     shift 4
     /bin/bash -c "fixture_pid=$fixture_pid"$'\n'"$(declare -f systemd-run)"$'\n'"$code" fixture "$@"
 }
+# Exercise persisted Persian confirmations and rollback in the second fixture.
+# shellcheck disable=SC2034
+language=fa
 pending=/var/backups/sentinel/firewall-pending
 fw_start 2222 enable any tcp 2222 ''
 original=$(readlink "$pending")
+grep -Fxq "language=fa" "$pending/confirm"
+grep -Fxq "language=fa" "$pending/rollback"
 [[ $(fw_state) == active ]]
 if /bin/bash "$pending/confirm"; then exit 1; fi
 [[ -L $pending ]]

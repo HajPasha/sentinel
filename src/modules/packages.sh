@@ -15,7 +15,7 @@ plan_packages() {
     for pkg in "${candidates[@]}"; do
         rc=0
         state=$(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null) || rc=$?
-        if (( rc > 1 )); then echo 'Unable to inspect package state.' >&2; return 1; fi
+        if (( rc > 1 )); then worker_say package >&2; return 1; fi
         if [[ $state != installed ]]; then packages+=("$pkg"); fi
     done
     if (( ${#packages[@]} )) && [[ $apt_mode == keep ]]; then apt_mode=refresh; fi
@@ -51,17 +51,17 @@ ensure_tool() {
     command -v "$tool" >/dev/null && return 0
     case "$(os_field ID)" in
         debian|ubuntu) ;;
-        *) echo "Missing $tool. Automatic installation requires Debian or Ubuntu." >&2; return 1 ;;
+        *) worker_say missing "$tool" >&2; return 1 ;;
     esac
     if ! command -v apt-get >/dev/null || { (( EUID != 0 )) && ! command -v sudo >/dev/null; }; then
-        echo "Cannot install $package. Check APT and run as root or with sudo available." >&2
+        worker_say install "$package" >&2
         return 1
     fi
-    printf 'Sentinel needs %s. Refreshing APT and installing %s with dependencies...\n' "$tool" "$package"
+    worker_say bootstrap "$tool" "$package"
     if ! admin_run apt-get update ||
         ! admin_run apt-get -y --no-remove --no-install-recommends install "$package" ||
         ! command -v "$tool" >/dev/null; then
-        echo "Could not install $package. Check APT and permissions. --info works without it." >&2
+        worker_say install_error "$package" >&2
         return 1
     fi
 }

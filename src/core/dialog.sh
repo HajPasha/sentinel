@@ -32,6 +32,7 @@ translate_text() {
 # Native UTF-8 keeps labels in logical order. All terminal output goes to
 # /dev/tty so that command substitution returns only the selected machine ID.
 ui_native() (
+    local LC_ALL=C.UTF-8
     local heading=Sentinel default='' key sequence answer box prompt lines max index=0 start=0 i
     local -a tags=() labels=()
     while (( $# )); do
@@ -109,7 +110,14 @@ ui_native() (
                     count=0
                 fi
                 piece=${line:offset:width}
-                if (( offset + width < ${#line} )) && [[ $piece == *" "* && -n ${piece% *} ]]; then
+                # GNU wc accounts for double-cell glyphs such as Hangul.
+                # Prefer shorter rows to splitting a wide glyph at the edge.
+                if [[ $piece == *[!\ -~]* ]]; then
+                    local cells
+                    cells=$(LC_ALL=C.UTF-8 wc -L <<< "$piece") || return 1
+                    if (( cells > width )); then piece=${piece:0:width/2}; fi
+                fi
+                if (( offset + ${#piece} < ${#line} )) && [[ $piece == *" "* && -n ${piece% *} ]]; then
                     piece=${piece% *}
                 fi
                 printf '%s\n' "$piece" >&7

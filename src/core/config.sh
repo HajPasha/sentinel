@@ -4,7 +4,7 @@ config_read() {
     local LC_ALL=C path=$1 mode=$2 data='' size owner perms section=no schema='' memory=''
     local line key value number=0 fd meta pid=$BASHPID
     [[ -f $path && -r $path && ! -L $path ]] || {
-        echo 'Config must be a readable regular file, without a symlink.' >&2; return 2
+        worker_say config >&2; return 2
     }
     exec {fd}<"$path" || return 2
     meta=$(stat -Lc '%s %u %a' "/proc/$pid/fd/$fd") || { exec {fd}<&-; return 2; }
@@ -12,13 +12,13 @@ config_read() {
     if [[ $mode == apply ]] &&
         { [[ $owner != "$EUID" && $owner != 0 && $owner != "${SUDO_UID:-}" ]] || (( (8#$perms & 022) != 0 )); }; then
         exec {fd}<&-
-        echo 'Apply requires a config owned by root or the sudo caller, without group or other write access.' >&2
+        worker_say mode >&2
         return 2
     fi
     if (( size == 0 || size > 16384 )) ||
         IFS= read -r -d '' -n 16385 data <&"$fd" || (( ${#data} != size )); then
         exec {fd}<&-
-        echo 'Expected a complete text file of 1 to 16384 bytes without NULs.' >&2
+        worker_say size >&2
         return 2
     fi
     exec {fd}<&-
@@ -31,7 +31,7 @@ config_read() {
             continue
         fi
         if [[ $section != yes || ! $line =~ ^[[:blank:]]*([a-z]+)[[:blank:]]*=[[:blank:]]*([A-Za-z0-9_+/-]+)[[:blank:]]*$ ]]; then
-            echo "Invalid config syntax or section on line $number." >&2; return 2
+            worker_say syntax "$number" >&2; return 2
         fi
         key=${BASH_REMATCH[1]}
         value=${BASH_REMATCH[2]}
@@ -45,12 +45,12 @@ config_read() {
             tools) if [[ -z $group ]]; then group=$value; continue; fi ;;
             timezone) if [[ -z $requested_tz ]]; then requested_tz=$value; continue; fi ;;
         esac
-        echo "Unknown or duplicate key on line $number." >&2; return 2
+        worker_say unknown "$number" >&2; return 2
     done <<< "$data"
-    if [[ -n $memory && $schema != 1 ]]; then echo "Missing profile version." >&2; return 2; fi
+    if [[ -n $memory && $schema != 1 ]]; then worker_say version >&2; return 2; fi
     profile_swap=${memory:-keep}
     if [[ -z $requested_apt || -z $group || -z $requested_tz ]]; then
-        echo 'The [setup] section requires apt, tools and timezone.' >&2
+        worker_say fields >&2
         return 2
     fi
 }

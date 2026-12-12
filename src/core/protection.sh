@@ -24,16 +24,16 @@ detected_ssh_port() {
 
 lock_access() {
     exec 8>/run/sentinel-ssh.lock
-    flock -n 8 || { echo "An access change is in progress." >&2; return 1; }
+    flock -n 8 || { worker_say access >&2; return 1; }
     if [[ -L /var/backups/sentinel/ssh-pending || -L /var/backups/sentinel/firewall-pending ]]; then
-        echo "Finish or restore the pending access trial first." >&2
+        worker_say previous >&2
         return 1
     fi
 }
 
 managed_setting() {
     if [[ -e $1 ]] && ! grep -Fxq '# Managed by Sentinel' "$1"; then
-        echo "Refusing to overwrite an unmanaged file: $1" >&2
+        worker_say unmanaged "$1" >&2
         return 1
     fi
     save_config "$1"
@@ -42,7 +42,7 @@ managed_setting() {
 # Independent of the invoking user's PATH (often missing /usr/sbin).
 security_admin() {
     local code
-    code=$(declare -f detected_ssh_port ssh_listening valid_ssh_port security_report \
+    code=$(worker_bundle && declare -f detected_ssh_port ssh_listening valid_ssh_port security_report \
         docker_report update_origins hardening_values) || return 1
     # The privileged shell expands its own positional arguments.
     # shellcheck disable=SC2016

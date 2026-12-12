@@ -43,6 +43,22 @@ def compile_catalog():
     print('valid_language() { case "$1" in ' + '|'.join(codes) + ') return 0 ;; *) return 1 ;; esac; }')
     names = dict(en='English',fa='فارسی',ko='한국어')
     print("language_choices=(" + " ".join(c+' '+names.get(c,c) for c in codes) + ")")
+    for path in languages:
+        # Keep each worker vocabulary separate to bound the sudo argument size.
+        print(f"worker_text_{path.stem}() {{")
+        print('    case "$1" in')
+        for key, value in read(path).items():
+            if key.startswith("worker."):
+                if not re.fullmatch(r"worker\.[a-z0-9_]+", key):
+                    raise ValueError("invalid worker message id")
+                fields = TOKEN.split(value)
+                args = " ".join(shlex.quote(s) if i % 2 == 0 else '"${' + str(1 + int(s)) + '}"'
+                                for i, s in enumerate(fields))
+                print(f"        {key[7:]}) printf '%s' {args} ;;")
+        print("        *) return 2 ;;")
+        print("    esac")
+        print("    printf '\\n'")
+        print("}")
     print("translate_line() {")
     print('    local pattern')
     print('    case "$language" in')
@@ -70,6 +86,8 @@ def compile_catalog():
             else:
                 dynamic.append((english, value))
         print("            esac")
+        # Match specific confirmations before shorter, overlapping status labels.
+        dynamic.sort(key=lambda pair: len(TOKEN.sub("", pair[0])), reverse=True)
         for english, value in dynamic:
             pattern = "^" + "(.*)".join(re.escape(s).replace(r"\ ", " ") for s in re.split(r"\{[1-9]\}", english)) + "$"
             fields = TOKEN.split(value)

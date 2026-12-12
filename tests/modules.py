@@ -35,6 +35,46 @@ with tempfile.TemporaryDirectory() as work:
     script = root / "generated.sh"
     script.write_text(data + '\nmodule_run sample\n')
     assert subprocess.check_output(["bash",script],text=True) == "read only\n"
+    # Exercise the contract using a local preference in the isolated checkout.
+    # This fixture never sources a plugin from an installed system.
+    sample.write_text(r"""
+sample_report() {
+    [[ $supported == yes ]] || return 3
+    [[ $choice == dark || $choice == light ]] || return 2
+    local old
+    old=$(<preference)
+    printf 'plan %s -> %s\n' "$old" "$choice"
+    [[ $old != "$choice" ]] || { echo unchanged; return; }
+    [[ $confirm == yes ]] || { echo cancelled; return; }
+    printf '%s\n' "$choice" >preference || return 1
+    if [[ $failure == yes || $(<preference) != "$choice" ]]; then
+        printf '%s\n' "$old" >preference || return 1
+        echo restored
+        return 1
+    fi
+    echo verified
+}
+""")
+    data=build(dict(row,mode="interactive"),True)
+    script.write_text(data + r"""
+set -eu
+supported=$1 choice=$2 confirm=$3 failure=$4
+module_list | grep -Fx 'sample  interactive'
+module_open --sample
+""")
+    pref=root/"preference"
+    pref.write_text("light\n")
+    def exercise(args, code, last, expected="light"):
+        result=subprocess.run(["bash",script,*args.split()],cwd=root,capture_output=True,text=True)
+        assert result.returncode==code and result.stdout.splitlines()[-1]==last, result
+        assert pref.read_text()==expected+"\n"
+    exercise("no dark yes no",3,"sample  interactive")
+    exercise("yes bad yes no",2,"sample  interactive")
+    exercise("yes dark no no",0,"cancelled")
+    exercise("yes dark yes yes",1,"restored")
+    exercise("yes dark yes no",0,"verified","dark")
+    exercise("yes dark yes no",0,"unchanged","dark")
+    build({k:v for k,v in row.items() if k != "mode"},False)
     sample.rename(root/"outside")
     sample.symlink_to(root/"outside")
     build(row, False)

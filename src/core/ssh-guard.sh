@@ -42,7 +42,7 @@ ssh_validate() {
         grep -Fxq "$old_port" <<<"$ports"
         grep -Fxq "$port" <<<"$ports"
     else
-        [[ $ports == "$port" ]] || { echo "Conflicting Port directives." >&2; return 1; }
+        [[ $ports == "$port" ]] || { worker_say port >&2; return 1; }
         config=$(sshd -T -C "user=root,host=localhost,addr=127.0.0.1,laddr=127.0.0.1,lport=$port")
         grep -Fxq 'permitrootlogin no' <<<"$config"
         grep -Fxq 'passwordauthentication no' <<<"$config"
@@ -55,7 +55,7 @@ ssh_listening() {
         if ss -H -ltnp "sport = :$1" | grep -E '"(sshd|systemd)"' >/dev/null; then return 0; fi
         sleep 0.2
     done
-    echo "Expected SSH listener on port $1 missing." >&2
+    worker_say listener "$1" >&2
     return 1
 }
 
@@ -127,7 +127,7 @@ ssh_restore() {
     local i path failed=0
     trap - EXIT INT TERM HUP
     set +e
-    echo "Restoring SSH settings from $work"
+    worker_say restore_ssh "$work"
     while IFS=$'\t' read -r i path; do
         if [[ -f $work/$i ]]; then
             cp -a -- "$work/$i" "$path" || failed=1
@@ -140,7 +140,7 @@ ssh_restore() {
         ufw --force delete allow "$port/tcp" || failed=1
     fi
     if (( failed )); then
-        echo "Recovery incomplete. Use the provider console and inspect $work/manifest." >&2
+        worker_say incomplete "$work" >&2
         return 1
     fi
     ssh_finish restored
@@ -159,7 +159,7 @@ ssh_resume() {
     [[ $action == confirm ]] || return 1
     ready=$(cat "$work/ready")
     if ! fresh_ssh_login; then
-        echo "Run sudo from a fresh direct SSH login as $admin on port $port. Rollback remains armed." >&2
+        worker_say login "$admin" "$port" >&2
         return 1
     fi
     systemctl is-active --quiet "$unit.timer"
@@ -169,5 +169,5 @@ ssh_resume() {
     ssh_activate final
     systemctl is-active --quiet "$unit.timer"
     ssh_finish confirmed
-    echo "SSH access verified. Policy committed. Keep this session open while testing another login."
+    worker_say committed
 }

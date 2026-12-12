@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 · Recovery language and contributor tests
+
+- Preserved the selected language in administrative messages and generated SSH and firewall recovery helpers. Added wide-glyph review and contributor rollback tests.
+
 ## 0.15.0 · Recovery rehearsal
 
 - Added [combined SSH and firewall tests](docs/testing.md#access-and-interruption-checks-for-015) on a disposable Ubuntu runner, with fresh login, timed recovery and reconnection.

@@ -95,3 +95,33 @@ with tempfile.TemporaryDirectory() as tmp:
         term.expect(pexpect.EOF)
     assert term.exitstatus == 0
 print("Catalog integrity, inert text, Korean template, mobile Persian workflows and safe defaults passed")
+
+# Compare every privileged message, including the code actually serialized
+# into recovery helpers. Use literal arguments with shell punctuation.
+for code, catalog in [("fa",persian),("en",source)]:
+    snippet=r'''
+source <(sed '/^main "\$@"/d' "$1")
+language=$2
+bundle=$(worker_bundle)
+[[ $(printf '%s' "$bundle" | wc -c) -lt 32000 ]]
+bash -eu -c "$bundle"$'\n''while read -r key; do worker_say "$key" "A B" "2222"; done'
+'''
+    records={k[7:]:v for k,v in catalog.items() if k.startswith("worker.")}
+    proc=subprocess.run(["bash","-eu","-c",snippet,"test",app,code],
+        input="\n".join(records)+"\n",text=True,capture_output=True,check=True)
+    assert proc.stdout.splitlines()==[v.format(None,"A B","2222") for v in records.values()]
+    assert not proc.stderr
+print("English and Persian recovery helper bundles verified")
+
+# Review long Korean strings without breaking UTF-8 under a C parent locale.
+wide = '가' * 40
+with pexpect.spawn("bash",["-c", r'''
+source <(sed '/^main "\$@"/d' "$1")
+language=fa
+ui_dialog --msgbox "$2" 12 34
+''', "test", app, wide],env=dict(os.environ,TERM="xterm",LC_ALL="C"),
+        encoding="utf-8",dimensions=(14,36),timeout=10) as term:
+    term.expect_exact('가'*17+'\r\n'+'가'*17+'\r\n'+'가'*6+'\r\n')
+    term.send("\r")
+    term.expect(pexpect.EOF)
+assert term.exitstatus == 0

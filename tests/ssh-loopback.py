@@ -44,6 +44,8 @@ def run(args, **kw):
 
 def fixture_code():
     functions = run(["bash", "-c", """
+        source <(python3 scripts/catalog.py)
+        source src/core/messages.sh
         source src/core/changes.sh
         source src/modules/users.sh
         source src/core/ssh-guard.sh

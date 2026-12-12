@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 
 modules = """
+source <(python3 scripts/catalog.py)
+source src/core/messages.sh
 source src/core/recovery.sh
 source src/core/changes.sh
 source src/core/protection.sh
