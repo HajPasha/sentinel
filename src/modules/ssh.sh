@@ -40,6 +40,7 @@ ssh_preflight() {
     valid_ssh_port "$port" || return 1
     [[ $factor == key || $factor == totp ]] || return 1
     [[ ! -e $pending && ! -L $pending ]] || { echo "An SSH trial is pending." >&2; return 1; }
+    [[ ! -L /var/backups/sentinel/firewall-pending ]] || { echo "Finish the firewall trial first." >&2; return 1; }
     systemctl is-active --quiet ssh.service
     sshd -t
     current=$(sshd -T)

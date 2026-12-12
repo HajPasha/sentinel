@@ -2,6 +2,9 @@
 change_script() {
     local funcs
     case "$1" in
+        kernel) funcs='kernel_change managed_setting hardening_values' ;;
+        updates) funcs='updates_change managed_setting remember_unit restore_units' ;;
+        jail) funcs='jail_change jail_config managed_setting remember_unit restore_units lock_access detected_ssh_port valid_ssh_port ssh_listening network_source' ;;
         swap) funcs='swap_change managed_swap check_space swap_cleanup swap_line' ;;
         tuning) funcs='tuning_change' ;;
         resolver) funcs='resolver_change resolved_stub valid_ip' ;;
@@ -83,6 +86,11 @@ change_exit() {
         fi
     done
     case $recovery in
+        kernel)
+            if [[ -f $work/revert ]]; then
+                while read -r setting; do sysctl -w "$setting"; done < "$work/revert"
+            fi ;;
+        units) restore_units ;;
         swap) swap_cleanup ;;
         tuning) sysctl -w "vm.swappiness=$old_value" ;;
         resolver) systemctl restart systemd-resolved ;;

@@ -1,7 +1,7 @@
 # English strings for the terminal and plain-text views.
 usage() {
     printf 'Sentinel %s | Server overview and guided setup\n' "$VERSION"
-    printf '%s\n' 'Usage: sentinel.sh [--setup | --swap | --dns | --mirrors | --ssh | --info | --version | --help]' \
+    printf '%s\n' 'Usage: sentinel.sh [--setup | --swap | --dns | --mirrors | --ssh | --firewall | --security | --fail2ban | --info | --version | --help]' \
         'Without options, open the menu. Interactive runs install Whiptail via APT if missing.' \
         'Use --info for plain text, including over a pipe.'
 }

@@ -15,6 +15,9 @@ open_module() {
         6|--dns) dns_menu ;;
         7|--mirrors) mirror_menu ;;
         8|--ssh) ssh_menu ;;
+        9|--firewall) firewall_menu ;;
+        10|--security) security_menu ;;
+        --fail2ban) jail_menu ;;
         *) return 1 ;;
     esac
 }
@@ -27,7 +30,7 @@ interactive() {
     if [[ -n $1 ]]; then open_module "$1"; return; fi
     while screen_size; do
         detect_system
-        local summary="$intro (1-8)" visible
+        local summary="$intro (1-10)" visible
         visible=$((height > 15 ? 7 : height - 9))
         if (( height >= 18 && width >= 55 )); then
             visible=$((height - 13))
@@ -36,7 +39,8 @@ interactive() {
         choice=$(whiptail --title "$title" --cancel-button "$exit_label" \
             --menu "$summary" "$height" "$width" "$visible" \
             1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" \
-            5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 8 "SSH access" 3>&1 1>&2 2>&3) || {
+            5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 8 "SSH access" \
+            9 "Firewall" 10 "Security" 3>&1 1>&2 2>&3) || {
                 rc=$?
                 if [[ $rc == 1 || ( $rc == 255 && -z $choice ) ]]; then return 0; fi
                 echo "$choice" >&2
@@ -47,7 +51,7 @@ interactive() {
             1) heading=$overview; body=$(overview_text) ;;
             2) heading=$resources; body=$(resource_text) ;;
             3) heading=$readiness; body=$(checks_text) ;;
-            4|5|6|7|8) open_module "$choice"; continue ;;
+            4|5|6|7|8|9|10) open_module "$choice"; continue ;;
             *) return 1 ;;
         esac
         whiptail --title "$heading" --ok-button "$back_label" \
