@@ -42,9 +42,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y ufw fail2ban python3-systemd unattended-upgrades
+      - run: sudo apt-get update && sudo apt-get install -y openssh-server ufw fail2ban python3-systemd unattended-upgrades
       - name: Check firewall recovery in private network and mount namespaces
         run: sudo unshare --net --mount --propagation private bash tests/integration/firewall.sh "$RUNNER_ENVIRONMENT"
+      - name: Verify combined SSH login, firewall confirmation and automatic recovery
+        run: |
+          sudo install -d -m 755 /run/sshd
+          sudo unshare --net --mount --propagation private bash tests/integration/access.sh "$RUNNER_ENVIRONMENT" "$(id -un)"
   unattended-setup:
     strategy:
       fail-fast: false

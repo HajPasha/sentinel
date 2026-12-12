@@ -8,7 +8,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 >
 > The [revised roadmap](architecture.md#release-roadmap) tracks the work remaining before v1.0.0. See the [release checklist](docs/release-review.md) and [documentation standard](docs/evidence.md). Use disposable VMs for changes until you have tested your configuration and recovery path.
 
-[Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Repository safeguards](docs/repository-security.md)
+[Operator’s guide and official references](docs/operations.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Repository safeguards](docs/repository-security.md)
 
 ## Test your server
 
