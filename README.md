@@ -4,19 +4,27 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.8.0 · Preview** — Inspect a server without sudo. Guided and unattended setup, swap, DNS, archive mirrors, SSH, firewall trials, host security, network defaults, diagnostics, audit reports and selected sysctl restores are available. Test on a disposable VM before production use.
+> **v0.9.0 · Release candidate** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
+>
+> 9 of 10 [milestones](architecture.md#release-roadmap) delivered. The signed stable release is still ahead. Use disposable VMs for changes until you have tested your configuration and recovery path.
 
-**Roadmap progress** · 8 of 10 milestones through v1.0.0. This counts feature milestones. Compatibility and recovery testing are still in progress. [Review the remaining milestones](architecture.md#release-roadmap).
+## Test your server
 
-## Try the preview
-
-Download the standalone script, inspect it and run the plain-text report as your regular user. The link tracks the development branch.
+As a regular user, download the pinned candidate to a new directory and check its SHA-256 before running the local self-test. This candidate is unsigned. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/main/dist/sentinel.sh -o sentinel.sh
-less sentinel.sh
-bash sentinel.sh --info
+(
+  set -eu
+  work=$(mktemp -d)
+  cd "$work"
+  printf 'Private test directory: %s\n' "$work"
+  curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/61365c3923723a3e65e3af79523779a36c2a1db0/dist/sentinel.sh -o sentinel.sh
+  echo 'c23707545c24afe997fa7604f48be08e33212d277763b5d1d5550254dee4d615  sentinel.sh' | sha256sum -c -
+  bash sentinel.sh --self-test
+)
 ```
+
+The self-test checks the platform, local tools, memory, swap, free disk space and the setup planner. Read any notes even when the checks pass. For a fuller inventory including the hostname, open the printed directory and run `bash sentinel.sh --info`. To run the full integration suite without a spare VPS, use [Actions → Check Sentinel → Run workflow](https://github.com/HajPasha/sentinel/actions/workflows/test.yml) on this repository with write access.
 
 For the interactive menu, run `bash sentinel.sh` in a terminal. On Debian and Ubuntu the first interactive run automatically refreshes APT and installs Whiptail if missing. It uses sudo when needed. Read-only reports and dry runs skip package installation. Use the arrow keys to select a page, Enter to open it and Tab to move to Back or Exit. The minimum terminal size is 36 columns by 14 rows. Small screens show the summary across three pages.
 
@@ -70,7 +78,7 @@ Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your re
 3. Keep the current timezone, choose UTC or Asia/Tehran, enter an IANA zone, or open the distribution’s `dpkg-reconfigure tzdata` wizard after approval. Changes require a working systemd time service.
 4. Read the plan and press Tab to reach Next. The final confirmation defaults to **No**. Skipping everything requires no privileges.
 
-Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services and cannot be undone by this preview. On failure, review completed steps before retrying. The package and timezone wizard does not roll back automatically.
+Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services. Sentinel cannot undo a package upgrade. On failure, review completed steps before retrying. The package and timezone wizard does not roll back automatically.
 
 ## SSH access
 
@@ -152,13 +160,13 @@ The interface uses keyboard-driven Whiptail dialogs with a dark background and c
 
 ## Target platforms
 
-Ubuntu 22.04, 24.04 and 26.04 LTS, plus Debian 12 and 13, on AMD64 and ARM64. These are testing targets. Local checks cover Whiptail on Debian 13, signed archive samples for Debian 13 and Ubuntu 24.04, and simulated administrative actions and failures. Live swap activation, DNS changes, APT edits and reboot persistence still need VM tests.
+Ubuntu 22.04, 24.04 and 26.04 LTS passed the setup scenario on AMD64 and ARM64 VMs. Debian 12 and 13 passed user-space checks in containers on both architectures. See the [compatibility matrix](docs/compatibility.md) for what each test covers and where VM coverage is still missing.
 
 ## Development
 
 The [architecture and roadmap](architecture.md) describe the source layout, release milestones, safety checks and test plan. The first milestone covers system detection, the menu and the build process. Docker and application installation are deferred until after v1.0.
 
-Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI, wizard and INI parity, and real keyboard navigation on two terminal sizes. A disposable Ubuntu 24.04 runner tests setup preview, package installation, timezone backup and a second run with no changes. With OpenSSH client and server installed, run `python3 tests/ssh-loopback.py` as a regular user to exercise a private loopback daemon. The push workflow tests sudo confirmation and a shortened systemd rollback timer on a GitHub-hosted Ubuntu VM. A separate job uses private network and mount namespaces to test UFW changes and recovery, a running Fail2Ban jail and APT configuration.
+Edit the modules under `src/`, then run `bash scripts/build.sh` to regenerate the standalone script. Run `bash tests/check.sh` with ShellCheck, Whiptail, Python 3 and pexpect installed. Tests verify the build, CLI, wizard and INI parity, and real keyboard navigation on two terminal sizes. See the [testing guide](docs/testing.md) for disposable VM tests and recovery checks.
 
 Feedback on the design is welcome. When sharing a terminal transcript, remove credentials, recovery codes, addresses and host identifiers. Report security issues privately to the maintainer.
 

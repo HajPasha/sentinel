@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 · Release candidate
+
+- Added `--self-test` for local checks without sudo, a network connection or package installation.
+- Published a SHA-256 digest with the standalone script and added [step-by-step checks](docs/testing.md) for live servers and disposable VMs.
+- Expanded [compatibility testing](docs/compatibility.md) to Ubuntu 22.04, 24.04 and 26.04 VMs and Debian 12 and 13 containers on AMD64 and ARM64.
+- Added a manual GitHub Actions run and an isolated Ubuntu 24.04 reboot test for swap and swappiness.
+
 ## 0.8.0 · Preview
 
 - Added `--config-example` and a validated [INI profile](config/example.ini) for packages, tool groups and timezone.

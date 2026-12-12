@@ -6,11 +6,11 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.8.0 preview · 8 of 10 milestones delivered.** Two milestones remain through v1.0.0. This count does not measure effort or production readiness.
+**v0.9.0 release candidate · 9 of 10 milestones delivered.** The signed v1.0.0 release remains. This count does not measure effort or production readiness.
 
 The [guided setup and INI paths](docs/automation.md) share a planner for APT actions, tool groups and timezone decisions. Profiles default to preview. A change requires explicit unattended mode or interactive approval. A second check compares the plan inside the shared lock. The installer sends validated values to a fixed worker as positional arguments. SSH and firewall trials remain interactive.
 
-Tests compare all 15 package and tool choices, simulate APT and verification failures and check dry runs without Whiptail. Ubuntu 24.04 CI also applies a real setup profile on a disposable runner and verifies that a repeat run is a no-op.
+Tests compare all 15 package and tool choices, simulate APT and verification failures and check dry runs without Whiptail. The [platform report](docs/compatibility.md) records real profile application and repeat runs on six Ubuntu VMs, with separate container coverage for Debian. The [testing guide](docs/testing.md) includes the pinned download, SHA-256 verification and a read-only self-test.
 
 The eighth menu entry handles [SSH accounts, keys and timed trials](docs/ssh.md). The SSH guard uses a separate lock and root-only recovery helpers. It checks the sudo identity, the age of a root-owned OpenSSH session process and the local TCP port before committing a policy. The recovery test uses a separate localhost daemon and shortens the timer to 15 seconds on Ubuntu CI. Live TOTP enrollment and SSH socket activation still require VM coverage.
 
@@ -61,6 +61,7 @@ sentinel/
 │   │   ├── recovery.sh
 │   │   ├── protection.sh
 │   │   ├── ssh-guard.sh
+│   │   ├── self-test.sh
 │   │   ├── detection.sh
 │   │   ├── validation.sh
 │   │   ├── logging.sh
@@ -91,6 +92,7 @@ sentinel/
 ├── tests/
 ├── docs/
 ├── dist/
+│   ├── SHA256SUMS
 │   └── sentinel.sh
 ├── architecture.md
 ├── README.md
@@ -135,7 +137,7 @@ The CLI groups below include both available and proposed options. Use `--help` t
 
 | Purpose | Proposed options |
 | --- | --- |
-| Navigation | `--help`, `--version`, `--info`, `--setup`, `--maintain` |
+| Navigation | `--help`, `--version`, `--self-test`, `--info`, `--setup`, `--maintain` |
 | Specific tasks | `--audit`, `--swap`, `--ssh`, `--mirrors`, `--benchmark` |
 | Maintenance | `--backup`, `--restore`, `--update` |
 | Automation | `--config-example`, `--config FILE`, `--dry-run`, `--unattended` |
