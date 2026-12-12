@@ -21,8 +21,15 @@ VALUES
 }
 
 security_report() {
-    local state
-    echo "SSH port: $(detected_ssh_port || echo 'needs review')"
+    local state sshport jailport
+    sshport=$(detected_ssh_port || echo 'needs review')
+    echo "SSH port: $sshport"
+    if [[ -r /etc/fail2ban/jail.d/99-sentinel.local ]]; then
+        jailport=$(awk '$1=="port"{print $3}' /etc/fail2ban/jail.d/99-sentinel.local)
+        if [[ $jailport != "$sshport" ]]; then
+            echo "Check Fail2Ban: Sentinel jail targets $jailport. Reapply the SSH jail after a port change."
+        fi
+    fi
     if command -v ufw >/dev/null; then ufw status verbose; else echo "UFW not installed"; fi
     if command -v fail2ban-client >/dev/null; then
         fail2ban-client status sshd || echo "SSH jail unavailable"

@@ -35,6 +35,7 @@ test_fw() {
 [[ $(fw_state) == inactive ]]
 ufw allow 443/tcp comment before-sentinel
 test_fw enable any tcp 2222 ''
+if (lock_access); then echo "Overlapping trial was accepted"; exit 1; fi
 guard rollback
 [[ $(fw_state) == inactive ]]
 ufw show added | grep -F before-sentinel
@@ -58,21 +59,28 @@ if ufw status | grep -F '5353'; then exit 1; fi
 ufw status | grep -F before-sentinel
 ufw status | grep -F '2222/tcp'
 
-# Test the distribution parsers with real configuration files. Simulate only
-# service activation; no host services are changed by these actions.
+# Private socket, PID, log and database. Do not talk to the runner's service.
+cat > /etc/fail2ban/fail2ban.local <<EOF
+[Definition]
+logtarget = $tmp/jail.log
+dbfile = None
+EOF
+cat > /etc/fail2ban/jail.d/00-journal.local <<EOF
+[sshd]
+enabled = true
+backend = systemd
+EOF
 fail2ban-client() {
-    case $1 in
-        -d|-t) command fail2ban-client "$@" ;;
-        get) case $3 in maxretry) echo 5 ;; findtime) echo 600 ;; bantime) echo 3600 ;; esac ;;
-        *) return 0 ;;
-    esac
+    command fail2ban-client -s "$tmp/f2b.sock" -p "$tmp/f2b.pid" "$@"
 }
+fail2ban-client start
+trap 'fail2ban-client stop || :; rm -rf -- "$tmp"' EXIT
 (change_start jail 2222 5 600 3600 192.0.2.1)
 echo -e '[sshd]\nignoreip = 127.0.0.1/8 ::1 203.0.113.1' > /etc/fail2ban/jail.d/01-test.local
 (change_start jail 2222 5 600 3600 2001:db8::1)
-rules=$(command fail2ban-client -d)
+rules=$(fail2ban-client get sshd ignoreip)
 for ip in 192.0.2.1 203.0.113.1 2001:db8::1; do
-    grep -F 'addignoreip' <<<"$rules" | grep -F "$ip"
+    grep -F "$ip" <<<"$rules"
 done
 (change_start updates)
 echo "Isolated UFW changes and recovery, Fail2Ban and APT configuration checks passed."

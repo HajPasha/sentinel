@@ -5,10 +5,10 @@ app=dist/sentinel.sh
 before=$(sha256sum "$app")
 bash scripts/build.sh
 [[ $(sha256sum "$app") == "$before" ]]
-for file in src/*.sh src/*/*.sh scripts/*.sh tests/*.sh "$app"; do
+for file in src/*.sh src/*/*.sh scripts/*.sh tests/*.sh tests/integration/*.sh "$app"; do
     bash -n "$file"
 done
-shellcheck scripts/*.sh tests/*.sh "$app"
+shellcheck scripts/*.sh tests/*.sh tests/integration/*.sh "$app"
 [[ $("$app" --version) == "Sentinel $(cat VERSION)" ]]
 "$app" --help | grep -q -- '--info'
 info=$(bash <(cat "$app") --info)
@@ -24,6 +24,7 @@ done
 bash tests/setup.sh
 bash tests/ssh-policy.sh
 bash tests/validation.sh
+bash tests/protection.sh
 python3 tests/maintenance.py
 python3 tests/menu.py
 python3 tests/bootstrap.py
