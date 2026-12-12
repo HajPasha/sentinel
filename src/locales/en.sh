@@ -1,7 +1,7 @@
 # English strings for the terminal and plain-text views.
 usage() {
-    printf 'Sentinel %s | Read-only server overview\n' "$VERSION"
-    printf '%s\n' 'Usage: sentinel.sh [--info | --version | --help]' \
+    printf 'Sentinel %s | Server overview and guided setup\n' "$VERSION"
+    printf '%s\n' 'Usage: sentinel.sh [--setup | --info | --version | --help]' \
         'Without options, open the interactive Whiptail menu.' \
         'Use --info for plain text, including over a pipe.'
 }
@@ -13,7 +13,7 @@ menu_labels() {
     overview='System overview'
     resources='Memory and disk'
     readiness='Setup checks'
-    intro='Read-only preview'
+    intro='Choose a task'
     small='Enlarge the terminal to 36 columns by 14 rows or use --info.'
     missing='Whiptail is missing. Use --info or install it with sudo apt install whiptail.'
     need_tty='Interactive mode needs a terminal. Use --info for plain text.'

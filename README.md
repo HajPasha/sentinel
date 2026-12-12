@@ -4,7 +4,7 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **v0.1.0 · Read-only preview** — Inspect your server without sudo. This build makes no configuration changes and does not install packages. Guided setup, SSH changes and benchmarks are future milestones.
+> **v0.2.0 · Preview** — Inspection remains read-only. Guided setup can now modify packages and the system timezone after confirmation. Test on a disposable VM before production use. SSH, firewall and mirror management are still planned.
 
 ## Try the preview
 
@@ -26,7 +26,20 @@ For the interactive menu, run `bash sentinel.sh` in a terminal with Whiptail ins
 
 An installed package does not establish that its service is active. The checks do not determine public reachability. In containers, some metrics may describe the host.
 
-## What a guided session will look like
+## Guided setup in v0.2.0
+
+Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your regular user. Sentinel uses sudo for approved administrative commands when needed.
+
+1. Keep packages unchanged, refresh APT indexes, or refresh and run a conservative upgrade. No automatic removals or reboots.
+2. Skip optional tools or choose essential, administration or networking tools. Missing tools trigger an index refresh. Review the exact package names before approval.
+3. Keep the current timezone, choose UTC or Asia/Tehran, enter an IANA zone, or open the distribution’s `dpkg-reconfigure tzdata` wizard after approval. Changes require a working systemd time service.
+4. Read the plan and press Tab to reach Next. The final confirmation defaults to **No**. Skipping everything requires no privileges.
+
+Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services and cannot be undone by this preview. On failure, review completed steps before retrying. No automatic rollback is provided in v0.2.0.
+
+Local tests cover real Whiptail navigation and cancellation on Debian 13, with administrative actions simulated. Live upgrades, timezone changes and other target platforms still need VM testing.
+
+## Future guided session
 
 Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a responsive package mirror, swap space and a separate administrator account.
 

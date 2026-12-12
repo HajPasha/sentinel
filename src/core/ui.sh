@@ -10,6 +10,7 @@ interactive() {
     local width height choice heading body rc
     if ! screen_size; then echo "$small" >&2; return 1; fi
     export NEWT_COLORS='root=cyan,black window=white,black border=cyan,black title=cyan,black button=black,green actbutton=black,cyan listbox=white,black actlistbox=black,cyan compactbutton=green,black'
+    if [[ $1 == --setup ]]; then detect_system; guided_setup; return; fi
     while screen_size; do
         detect_system
         local summary="$intro"
@@ -18,7 +19,7 @@ interactive() {
         fi
         choice=$(whiptail --title "$title" --cancel-button "$exit_label" \
             --menu "$summary" "$height" "$width" 3 \
-            1 "$overview" 2 "$resources" 3 "$readiness" 3>&1 1>&2 2>&3) || {
+            1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" 3>&1 1>&2 2>&3) || {
                 rc=$?
                 if [[ $rc == 1 || ( $rc == 255 && -z $choice ) ]]; then return 0; fi
                 echo "$choice" >&2
@@ -29,6 +30,7 @@ interactive() {
             1) heading=$overview; body=$(overview_text) ;;
             2) heading=$resources; body=$(resource_text) ;;
             3) heading=$readiness; body=$(checks_text) ;;
+            4) guided_setup; continue ;;
             *) return 1 ;;
         esac
         whiptail --title "$heading" --ok-button "$back_label" \

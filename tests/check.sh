@@ -21,5 +21,6 @@ for args in '--invalid' '--info --version'; do
     "$app" "${flags[@]}" 2>/dev/null || status=$?
     [[ $status == 2 ]]
 done
+bash tests/setup.sh
 python3 tests/menu.py
 echo 'Checks passed'
