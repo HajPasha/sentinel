@@ -16,7 +16,7 @@ profile_plan() {
     setup_plan batch || return $?
     profile_review=$plan
     if [[ $profile_swap != keep ]]; then
-        profile_live=$(sysctl -n vm.swappiness) || return 1
+        profile_live=$(< /proc/sys/vm/swappiness) || return 1
         [[ $profile_live =~ ^[0-9]+$ ]] || return 1
         if [[ $profile_live != "$profile_swap" ]]; then
             if [[ $apt_mode == keep && $tz == keep ]]; then profile_review=''; else profile_review+=$'\n'; fi
