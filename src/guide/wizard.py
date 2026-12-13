@@ -1,5 +1,4 @@
 """Eight-step guided setup. Only the final confirmed record can reach Bash."""
-from dataclasses import dataclass, field
 
 STEPS = ['Inspection', 'Timezone', 'DNS', 'Mirrors', 'Updates', 'Tools', 'Swap', 'Review']
 TOOLS = [
@@ -32,11 +31,32 @@ def notice(ui, title, info=''):
     ui.choose(title, ['Back'], info)
 
 
-def pair(ui, provider, checks=''):
+def display_dns(value):
+    if value == 'keep':
+        return T('Keep current')
+    name = next((name for name, a, b, _ in PROVIDERS if value == a+','+b), T('Custom IPv4'))
+    return name+' · '+value.replace(',', ' / ')
+
+
+def plan_pick(ui, title, options, info, planned):
+    if planned == 'keep':
+        return ui.choose(title, options, info)
+    i = ui.choose(title, ['Continue with plan']+options, info+'\n'+T('In plan')+'  '+planned)
+    return None if i is None else i-1
+
+
+def staged(ui, host, label, value):
+    message = T(label)+'  '+value+'\n'
+    message += T('Preview only. Nothing applied.') if host.preview else T('Pending final approval.')
+    ui.choose('Added to plan', ['Continue'], message)
+
+
+def pair(ui, provider, checks='', partial=False):
     name, a, b, policy = provider
     info = '\n'.join([T(POLICIES[policy]), a+'  '+b, checks,
                       '! '+T('Global DNS may affect VPN or private names.')])
-    if ui.choose(name, ['Back', 'Use this pair'], info) == 1:
+    action = 'Add manually despite failures' if partial else 'Add DNS pair to plan'
+    if ui.choose(name, ['Back', action], info) == 1:
         return a+','+b
     return None
 
@@ -45,14 +65,17 @@ def choose_dns(ui, host, plan):
     while True:
         options = ['Keep current', 'Test DNS providers', 'Choose manually', 'Custom IPv4']
         info = resolver_info()
-        if plan.dns != 'keep':
-            info += '\n'+T('Selected')+'  '+plan.dns
-        i = ui.choose('DNS servers', options, info)
+        if not host.resolved:
+            info += '\n! '+T('Testing only. An active systemd-resolved stub is required.')
+        i = plan_pick(ui, 'DNS servers', options, info,
+                      display_dns(plan.dns) if plan.dns != 'keep' else 'keep')
+        if i == -1:
+            return plan.dns
         if i is None or i == 0:
             return 'keep' if i == 0 else None
         value = None
         if i == 1:
-            value = dns_test(ui)
+            value = dns_test(ui, host, plan)
         elif i == 2:
             index = ui.choose('Choose manually', [
                 name+' · '+T(POLICIES[p])+'  '+a+' / '+b for name, a, b, p in PROVIDERS])
@@ -75,17 +98,20 @@ def choose_dns(ui, host, plan):
             return value
 
 
-def choose_archive(ui, host):
+def choose_archive(ui, host, plan):
     while True:
-        i = ui.choose('Package mirrors', ['Keep current', 'Test current mirror',
+        i = plan_pick(ui, 'Package mirrors', ['Keep current', 'Test current mirror',
                       'International', 'Iranian', 'Custom HTTPS mirror'],
-                      T('Current archive')+'  '+(host.archive or '—'))
+                      T('Current archive')+'  '+(host.archive or '—')+'\n'+host.code+' · '+host.arch,
+                      plan.mirror)
+        if i == -1:
+            return plan.mirror
         if i is None or i == 0:
             return 'keep' if i == 0 else None
         if not host.files or not host.archive:
             notice(ui, 'No eligible archive. Mixed or custom sources are preserved.')
             continue
-        urls = [host.archive]
+        urls = ['https://'+host.archive.split('://', 1)[-1]]
         if i in (2, 3):
             urls += archive_list(host.distro, host.path, i == 3)
         if i == 4:
@@ -101,28 +127,16 @@ def choose_archive(ui, host):
         if not shutil.which('curl') or not (shutil.which('gpgv') or shutil.which('sqv')):
             notice(ui, 'Mirror checks need curl and gpgv or sqv.')
             continue
-        info = '\n'.join(urls)+'\n'+T('Signed indexes, isolated APT, then three 1 MiB samples per mirror.')
-        if ui.choose('Contact these mirrors?', ['Cancel', 'Run tests'], info) != 1:
-            continue
-        valid, results = [], []
-        for url in urls:
-            ui.status(url)
-            stats = check_archive(url, host.distro, host.code, host.arch, host.suites)
-            if stats is None:
-                results.append(url+' · '+T('Unavailable or rejected'))
-            else:
-                first, speed = stats
-                valid.append((-speed, first, url))
-                results.append(f'{url} · APT OK · {first} ms · {speed} KiB/s')
-        valid.sort()
-        if not valid:
-            notice(ui, 'No verified mirror', '\n'.join(results))
-            continue
-        labels = ['Keep current']+[x[2] for x in valid]
-        results.append(T('Best overall')+' · '+valid[0][2])
-        selected = ui.choose('Verified mirrors', labels, '\n'.join(results))
-        if selected is not None:
-            return labels[selected] if selected and labels[selected] != host.archive else 'keep'
+        info = T('Current')+' · '+urls[0]+'\n'+'\n'.join(urls[1:])+'\n'
+        info += T('Signed indexes, isolated APT, then three 1 MiB samples per mirror.')
+        while ui.choose('Contact these mirrors?', ['Cancel', 'Run tests'], info) == 1:
+            planned = T('Keep current') if plan.mirror == 'keep' else plan.mirror
+            result = comparison(ui, host, False, mirror_rows(urls), planned)
+            if result == 'retry':
+                continue
+            if result:
+                return result
+            break
 
 
 def choose_tools(ui, host, plan):
@@ -204,7 +218,7 @@ def summary(plan, host):
     def show(label, value):
         lines.append(T(label)+'  '+(T('Keep current') if value == 'keep' else value))
     show('Timezone', host.zone+' → '+(plan.zone if plan.zone != 'keep' else host.zone))
-    show('DNS', plan.dns)
+    show('DNS', display_dns(plan.dns))
     if plan.dns != 'keep':
         lines.append('/etc/systemd/resolved.conf.d/90-sentinel.conf')
         lines.append('! '+T('Global DNS may affect VPN or private names.'))
@@ -266,11 +280,17 @@ def wizard(ui, host):
             elif step == 3:
                 choice = choose_dns(ui, host, plan)
                 if choice:
+                    changed = plan.dns != choice
                     plan.dns = choice
+                    if changed:
+                        staged(ui, host, 'DNS', display_dns(choice))
             elif step == 4:
-                choice = choose_archive(ui, host)
+                choice = choose_archive(ui, host, plan)
                 if choice:
+                    changed = plan.mirror != choice
                     plan.mirror = choice
+                    if changed:
+                        staged(ui, host, 'Mirrors', host.archive if choice == 'keep' else choice)
             elif step == 5:
                 choice = ui.choose('Start system package updates?',
                                    ['Yes (recommended)', 'No, skip'],

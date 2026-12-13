@@ -12,7 +12,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 **Swappiness correction in 1.0.0-rc.1.1.** The signed RC.1 download below predates a guard against replacing locally edited settings. Use it for read-only tests only. See [the corrected behavior and older files](docs/swap.md#existing-swappiness-files). The correction is a development build. Keep stable publication on hold.
 
-**[Saffron guided setup](docs/saffron.md) · 1.0.0-rc.1.2 development build.** The current checkout contains eight steps in English and Persian. The signed RC.1 download below predates this design. In a reviewed checkout, preview Saffron with `bash dist/sentinel.sh --setup --dry-run`. The [terminal acceptance matrix](docs/ui-redesign.md#acceptance-matrix) and final release review remain open.
+**[Saffron guided setup](docs/saffron.md) · 1.0.0-rc.1.3 development build.** The eight-step English and Persian wizard includes [live DNS and mirror comparisons](docs/saffron.md#follow-a-live-test). [Preview the tables](docs/live-comparison.png). The signed RC.1 download below predates this design. In a reviewed checkout, preview Saffron with `bash dist/sentinel.sh --setup --dry-run`. The [terminal acceptance matrix](docs/ui-redesign.md#acceptance-matrix) and final release review remain open.
 
 ## Test your server
 

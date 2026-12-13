@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1.3 · Live DNS and mirror comparisons
+
+- Follow [live tables](docs/saffron.md#follow-a-live-test), inspect individual failures, stop a test, change filtering policy or retry with fresh consent.
+- Distinguish recommendations, manual DNS choices and the active server configuration. Confirm staged selections and retain them on return. Unverified mirrors remain unavailable.
+- Use the actual configured archive address for display, including HTTP. Comparisons still use HTTPS.
+
 ## 1.0.0-rc.1.2 · Saffron development preview
 
 - Implement [eight-step guided setup](docs/saffron.md) with one bilingual terminal layout, opt-in DNS and archive comparisons, individual tools, swap detection and an editable review.
