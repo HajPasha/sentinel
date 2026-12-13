@@ -83,6 +83,9 @@ class Terminal:
             if os.get_terminal_size(self.stream.fileno()) != self.size:
                 return 'resize'
         k = self.stream.read(1)
+        if k and os.get_terminal_size(self.stream.fileno()) != self.size:
+            # Drop a key pressed while the old frame was disappearing.
+            return 'resize'
         if not k or k == b'\x04':
             raise Cancel
         if k == b'\x1b':
@@ -169,7 +172,7 @@ class Terminal:
                     raise Cancel
                 if k == 'back':
                     return None
-                if self.size.columns < 36 or self.size.lines < 14:
+                if k != 'resize' and (self.size.columns < 36 or self.size.lines < 14):
                     continue
                 if k in ('\n','\r',' ','down','j','right'):
                     start += per
@@ -199,7 +202,7 @@ class Terminal:
                 raise Cancel
             if key == 'back':
                 return None
-            if self.size.columns < 36 or self.size.lines < 14:
+            if key != 'resize' and (self.size.columns < 36 or self.size.lines < 14):
                 continue
             if key in ('j','down','right','\t'):
                 index = (index+1) % len(opts)

@@ -64,6 +64,25 @@ with pexpect.spawn('bash',[app],env=env,encoding='utf-8',dimensions=(24,80)) as 
     term.expect(pexpect.EOF)
 assert term.exitstatus == 0
 
+# Resuming after a too-small terminal must refresh inspection details.
+for lang in ['en','fa']:
+    with pexpect.spawn("bash",[app, '--lang',lang,'--setup','--dry-run'],env=dict(env, NO_COLOR='1'),dimensions=(24,80),encoding='utf-8',timeout=10) as term:
+        term.expect_exact('01/08')
+        term.expect_exact('80×24 · Plain')
+        assert '255;194;91' not in term.before
+        term.setwinsize(13,36)
+        term.expect_exact('36 x 14   Q')
+        term.send('\r')
+        term.expect_exact('36 x 14   Q')
+        term.setwinsize(14,36)
+        term.expect_exact('01/08')
+        term.send('\r')
+        term.expect_exact('36×14 · Plain')
+        term.send('q')
+        term.expect(pexpect.EOF)
+    assert term.exitstatus==0
+print('Monochrome resize and input pause passed')
+
 # A display change must never convert a pending decline back to the default.
 with pexpect.spawn('bash',[app, '--lang', 'en', '--setup', '--dry-run'], env=env,
                    encoding='utf-8', dimensions=(24,80), timeout=10) as term:
