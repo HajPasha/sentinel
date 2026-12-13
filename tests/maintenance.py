@@ -2,6 +2,7 @@
 No sudo, real package operations, network access or kernel changes.
 """
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 
@@ -20,7 +21,7 @@ source src/modules/swap.sh
 stubs = r'''
 findmnt() { if [[ $1 == -no ]]; then echo ext4; else [[ $FAIL != verify ]]; fi; }
 df() { printf 'Avail\n10000\n'; }
-stat() { if [[ $2 == %a ]]; then command stat "$@"; else echo 0:600:1; fi; }
+stat() { if [[ $2 == %a || $2 == %h || $2 == %s ]]; then command stat "$@"; else echo 0:600:1; fi; }
 dd() { if [[ $FAIL == interrupt ]]; then kill -TERM "$$"; fi; }
 mkswap() { :; }
 swapon() { echo "$1 file 1024 0 -2" >> "$ROOT/proc/swaps"; }
@@ -117,7 +118,28 @@ with tempfile.TemporaryDirectory() as tmp:
     transaction("swap", second, "remove")
     assert fst.read_text() == existing and swaps.read_text() == "/swapfile file 1024 0 -2\n"
     (root / "value").write_text("60\n")
+    tuning = root/"etc/sysctl.d/99-zz-sentinel-swap.conf"
+    managed = b"# Managed by Sentinel\nvm.swappiness = 60\n"
+    for content in [b"", b"vm.swappiness = 60\n",
+                    b"# admin note\nvm.swappiness = 60\nvm.dirty_ratio = 15\n",
+                    managed + b"vm.dirty_ratio = 15\n", managed + b"\n",
+                    managed + b"\0", managed.replace(b"60", b"201")]:
+        tuning.write_bytes(content)
+        transaction("tuning", "20", fail="unmanaged")
+        assert tuning.read_bytes() == content and (root/"value").read_text() == "60\n"
+    tuning.unlink()
+    other = root/"other"
+    other.write_bytes(managed)
+    tuning.symlink_to(other)
+    transaction("tuning", "20", "60", fail="linked")
+    assert tuning.is_symlink() and other.read_bytes() == managed
+    tuning.unlink()
+    os.link(other, tuning)
+    transaction("tuning", "20", fail="linked")
+    assert tuning.samefile(other) and other.read_bytes() == managed
+    tuning.unlink()
     transaction("tuning", "20")
+    assert tuning.read_bytes() == managed.replace(b"60", b"20")
     assert (root / "value").read_text() == "20\n"
     kptr = root / "kernel.kptr_restrict"
     dmesg = root / "kernel.dmesg_restrict"
@@ -172,6 +194,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not (root/"etc/sysctl.d/99-zz-sentinel-swap.conf").exists()
     inspect_backup("restore_plan",backup,False)
     transaction("restore","../../",plan,fail="unsafe")
+    # Reconfigure a dedicated file from this build and undo the change.
+    tuning.write_bytes(managed)
+    transaction("tuning", "25", "60")
+    assert tuning.read_bytes() == managed.replace(b"60", b"25")
+    again = next(p.parent for p in (root/"var/backups/sentinel").glob("*-tuning.*/0")
+                 if p.read_bytes() == managed)
+    transaction("restore",again.name,inspect_backup("restore_plan",again))
+    assert tuning.read_bytes() == managed and value.read_text() == "60\n"
+    print("Swappiness conflict refusal, managed update and byte-exact restore passed")
     # Restore the previous file and simulate a mid-restore failure.
     kernel_backup = verified_backup("kernel")
     plan = inspect_backup("restore_plan",kernel_backup)

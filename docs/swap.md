@@ -41,6 +41,12 @@ The “Files with holes” section of each packaged `swapon(8)` manual describes
 
 [Ubuntu 22.04](https://manpages.ubuntu.com/manpages/jammy/man8/swapon.8.html) · [Ubuntu 24.04](https://manpages.ubuntu.com/manpages/noble/man8/swapon.8.html) · [Ubuntu 26.04](https://manpages.ubuntu.com/manpages/resolute/man8/swapon.8.html) · [Debian 12](https://manpages.debian.org/bookworm/mount/swapon.8.en.html) · [Debian 13](https://manpages.debian.org/trixie/mount/swapon.8.en.html)
 
+## Existing swappiness files
+
+As of development build 1.0.0-rc.1.1, the worker checks `/etc/sysctl.d/99-zz-sentinel-swap.conf` under the transaction lock before saving or writing. An absent path is eligible for creation. For an update, require a regular file owned by the worker account, one hard link and exactly two newline-terminated lines, the Sentinel ownership comment and a single canonical swappiness assignment. Reject links, unmarked files, extra settings and malformed content. The [byte comparison](https://manpages.debian.org/trixie/diffutils/cmp.1.en.html) is a project safeguard. The kernel range and Ubuntu configuration references appear above.
+
+Early versions wrote an unmarked line. Leave those files untouched. Inspect the existing file and its original transaction via **Audit + recovery** before deciding whether to restore the previous setting. Never add a marker just to bypass the check. Separate files such as `99-swappiness.conf` stay untouched and can affect boot precedence. Keep the signed RC.1 sample to read-only checks.
+
 ## Verify and recover
 
 Repeat the local checks. Compare the active files with the original list. Inspect the managed entry using `grep -F '# sentinel' /etc/fstab`. Confirm the owner and permissions on the actual managed path with `stat`. Check again after a planned reboot. A `nofail` entry allows boot to continue if swap activation fails, so a successful boot alone is insufficient evidence.

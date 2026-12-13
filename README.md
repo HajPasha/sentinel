@@ -10,11 +10,13 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 [Operator’s guide and official references](docs/operations.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Repository safeguards](docs/repository-security.md)
 
+**Swappiness correction in 1.0.0-rc.1.1.** The signed RC.1 download below predates a guard against replacing locally edited settings. Use it for read-only tests only. See [the corrected behavior and older files](docs/swap.md#existing-swappiness-files). The correction is a development build. Keep stable publication on hold.
+
 ## Test your server
 
-For the new installer, see [candidate verification and private installation](docs/release-draft.md). Check the linked run and read the [known limitations](docs/release-review.md) first. No stable release has been approved.
+For the historical build, see [candidate verification](docs/release-draft.md). Check the linked run and read the [known limitations](docs/release-review.md) first. No stable release has been approved.
 
-As a regular user, download the pinned 1.0.0-rc.1 script to a new directory and check its SHA-256 before running the local self-test. This quick check covers the digest. Use the draft instructions above to verify the signer and source before installation. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
+As a regular user, download the pinned 1.0.0-rc.1 script to a new directory and check its SHA-256 before running the local self-test. This quick check covers the digest. The draft also explains how to verify the signer and source. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
 
 ```bash
 (

@@ -69,13 +69,27 @@ swap_change() {
     fi
 }
 
+# Accept only a dedicated drop-in in our exact format. A marker alone
+# cannot protect extra settings appended by an administrator.
+tuning_file_ok() {
+    local path=$1 current
+    [[ ! -L /etc/sysctl.d && ! -L $path ]] || return 1
+    [[ -e $path ]] || return 0
+    [[ -f $path && -O $path && $(stat -c %h "$path") == 1 ]] || return 1
+    [[ $(stat -c %s "$path") =~ ^[0-9]{1,2}$ ]] || return 1
+    current=$(sed -n '2s/^vm.swappiness = //p' "$path") || return 1
+    [[ $current =~ ^(0|[1-9][0-9]?|1[0-9][0-9]|200)$ ]] || return 1
+    cmp -s "$path" <(printf '# Managed by Sentinel\nvm.swappiness = %s\n' "$current")
+}
+
 tuning_change() {
     local path=/etc/sysctl.d/99-zz-sentinel-swap.conf
     [[ $1 =~ ^(0|[1-9][0-9]?|1[0-9][0-9]|200)$ ]] || return 1
+    tuning_file_ok "$path" || { worker_say unmanaged "$path" >&2; return 1; }
     old_value=$(sysctl -n vm.swappiness)
     [[ $# == 1 || $old_value == "$2" ]] || return 1
     save_config "$path"
-    printf 'vm.swappiness = %s\n' "$1" > "$work/sysctl"
+    printf '# Managed by Sentinel\nvm.swappiness = %s\n' "$1" > "$work/sysctl"
     printf 'vm.swappiness=%s\n' "$old_value" > "$work/revert"
     recovery=tuning
     publish_config "$path" "$work/sysctl"

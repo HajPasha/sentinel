@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.1.1 · Development correction
+
+- Refuse ambiguous swappiness files before changing the file or live value. Preserve marked files with extra lines, linked files and legacy unmarked settings. Test repeat application and restoration. The RC.1 signature applies only to its original bytes.
+
 ## 1.0.0-rc.1 · Review candidate
 
 - Added [draft notes](docs/release-draft.md), read-only verification and an optional private installation procedure.
