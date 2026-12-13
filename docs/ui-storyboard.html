@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:">
+<title>Sentinel · UI redesign · Interactive storyboard</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172b32;--muted:#526972;--accent:#086656;--line:#cfd9d8;--paper:#f3f5f2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--fa:Vazirmatn,Tahoma,'Noto Sans Arabic',Arial,sans-serif}
+body{margin:0;color:var(--ink);font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--paper)}
+main,header>div{max-width:1536px;margin:auto;padding:0 clamp(12px,4vw,70px)}
+header{border-bottom:1px solid var(--line);background:#fff}
+header>div,.row,.controls,.group,.badge,.brand,.keys,.steps,.cap,.terminal-top,.nav{display:flex;align-items:center}
+header>div{height:64px;gap:14px}
+.brand{font-weight:770;font-size:21px;letter-spacing:-.7px;gap:9px}
+.brand svg{height:30px;width:28px}
+.divider{height:20px;border-left:1px solid var(--line)}
+.lab{font-size:14px;color:var(--muted)}
+.badge{margin-left:auto;background:#e6f4ea;color:#155947;padding:6px 11px;border-radius:20px;gap:7px;font-size:12px;font-weight:650}
+.badge i{height:7px;width:7px;background:#269877;border-radius:50%}
+.row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.intro{margin:28px 0 18px}
+.eyebrow,.legend{font:650 11px/1.5 var(--mono);letter-spacing:1.55px;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(26px,3vw,39px);line-height:1.14;letter-spacing:-1.45px;margin:6px 0 8px}
+p{margin:0;color:var(--muted)}
+button,select{cursor:pointer;color:inherit;font:inherit;border:0;background:transparent}
+button:focus-visible,select:focus-visible{outline:3px solid #148cce;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),select:hover{background:#dce7e2}
+.controls{gap:20px;flex-wrap:wrap;justify-content:space-between;padding:15px 0 20px;border-top:1px solid var(--line)}
+.legend{display:block;color:#546a6e;font-size:10px;margin-bottom:6px}
+.group{padding:3px;background:#e2e8e4;border-radius:10px;gap:2px}
+.group button,select,.nav button,.reset{font-size:14px;border-radius:7px;padding:8px 14px;min-height:36px;font-weight:600;white-space:nowrap}
+.group button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0e2e2926;color:var(--accent)}
+#layout button[aria-pressed=true],.nav .go{background:#0b6256;color:white}
+.nav .go:hover:not(:disabled),#layout button[aria-pressed=true]:hover{background:#094d46}
+.group button span{font:600 11px var(--mono);margin-right:7px;opacity:.72}
+select,.nav button,.reset{border:1px solid #c7d3cf;background:#fff}
+.reset{font-size:13px;font-weight:550}
+.nav{gap:7px}
+.nav button{min-width:76px}
+.nav select{max-width:240px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;justify-items:center}
+.stage.single{grid-template-columns:1fr}
+.slot{width:100%;min-width:0;max-width:var(--max);container-type:inline-size}
+.cap{height:22px;justify-content:space-between;font:600 12px var(--mono);color:#51676d;margin:0 2px 9px}
+.cap strong{font:700 14px Arial,sans-serif;color:var(--ink)}
+.fa{font-family:var(--fa)!important}
+.terminal{--dark:#101c26;--fg:#e4edf4;--dim:#9fb4c0;--mint:#65e8c0;--yellow:#f6cb75;background:var(--dark);color:var(--fg);border:1px solid #263a46;border-radius:13px;overflow:hidden;box-shadow:0 7px 16px #132f3220}
+.terminal-top{padding:10px 15px;justify-content:space-between;background:#1f303c;color:#c0d0da;font:12px var(--mono)}
+.lights{display:flex;gap:5px}
+.lights i{display:block;width:8px;height:8px;border-radius:50%;background:#68828d}
+.lights i:first-child{background:#5fc8ae}
+.viewport{--unit:clamp(12px,calc(99cqw / var(--cols) / .606),17px);font:var(--unit)/1.44 var(--mono);height:calc(var(--rows) * 1.48em);display:flex;flex-direction:column;padding:1em 1.4em;overflow:auto;scrollbar-width:thin}
+@container (max-width:570px){.slot:not(.compact) .rail{width:30%;font-size:.87em}.slot:not(.compact) .body{gap:.65em}.opt{padding-inline:.25em;gap:.45em}}
+.viewport[dir=rtl]{font-family:var(--fa);line-height:1.44}
+bdi{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.top,.bottom{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;gap:.45em}
+.top{border-bottom:1px solid #334956;padding-bottom:.65em;font-weight:650}
+.top bdi{color:var(--mint);letter-spacing:.02em}
+.top small{color:var(--dim);font-size:.92em;font-weight:400}
+.track{height:3px;flex-shrink:0;background:#344852}
+.track i{display:block;background:var(--mint);height:100%}
+.body{display:flex;flex:1;min-height:0;gap:1.4em}
+.content{align-self:stretch;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;scrollbar-width:thin;padding:.45em 0;gap:.35em}
+.where{color:var(--mint);font-size:.94em}
+.question{font-size:1.13em;font-weight:700;line-height:1.46}
+.hint{color:var(--dim);overflow-wrap:anywhere}
+.hint.warn,.warn{color:var(--yellow)}
+.opts{margin:.46em 0;display:grid;gap:.15em}
+.opt,.rail button,.bottom button{display:flex;align-items:center;font:inherit;text-align:start;padding:.31em .55em;gap:.75em}
+.opt{min-height:2em;width:100%;line-height:1.4}
+@container (max-width:400px){.slot:not(.compact) .opt{flex-wrap:wrap;overflow-wrap:anywhere}.slot:not(.compact) .opt .value{margin-inline-start:auto}}
+.opt bdi{flex-shrink:0}
+.opt .value{color:var(--dim);margin-inline-start:auto;font-size:.95em}
+.opt .pointer{width:1em;color:var(--mint)}
+.opt.active{background:var(--mint);color:#092820;font-weight:700}
+.opt.active .value,.opt.active .pointer{color:inherit}
+.terminal button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--mint);background:#284852;color:#ecfff8}
+.terminal .active:hover .value{color:inherit}
+.bottom{border-top:1px solid #334956;padding-top:.45em;color:var(--dim)}
+.bottom button{padding:.1em .2em;gap:.32em;white-space:nowrap}
+.bottom bdi{color:var(--mint)}
+.rail{width:15.5em;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;padding-inline-end:1em;border-inline-end:1px solid #334956;scrollbar-width:thin}
+.rail button{display:block;white-space:nowrap;color:var(--dim);padding:.26em .4em;text-overflow:ellipsis;overflow:hidden;flex-shrink:0}
+@container (max-width:570px){.rail button{white-space:normal;overflow-wrap:anywhere}}
+.rail .active{color:var(--mint);background:#203e40}
+.plain .terminal-top{background:#1f2529}
+.plain .viewport{background:#101316;--mint:#fff;--dim:#c7cdd0}
+.plain .content{justify-content:start;padding-top:1.4em}
+.plain .opt.active{background:transparent;color:#fff;text-decoration:underline}
+.plain .opt{padding-inline:0}
+.plain .track,.plain .hint.extra{display:none}
+.compact .viewport{padding:.55em .72em;--unit:min(17px,calc(98cqw / var(--cols) / .61))}
+.compact .top{padding-bottom:.24em}
+.compact .bottom{padding-top:.28em}
+.compact .opt{min-height:1.6em;padding:.1em .22em;gap:.38em}
+.compact .content{gap:.15em;padding:.25em 0}
+.compact .question{font-size:1em}
+.compact .hint{font-size:.93em}
+.compact .opts{margin:.12em 0;gap:0}
+.compact .bottom button{font-size:.9em;padding:0}
+.compact .rail{display:none}
+.compact .hint.extra,.compact .top small{display:none}
+.steps{gap:5px;margin:21px 0 16px}
+.steps button{flex:1;min-width:0;padding:8px 0;border-radius:4px}
+.steps i{display:block;background:#c8d4d0;height:5px;border-radius:3px}
+.steps .passed i{background:#79b9a7}
+.steps .current i{background:#075a4d;height:9px}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:0 0 22px}
+.note h2{font-size:16px;margin:0 0 5px;font-weight:700}
+.note p{font-size:14px;max-width:68ch}
+footer{padding:14px 0 24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer button{padding:4px;color:var(--accent);font-weight:bold}
+@media(max-width:1050px){.controls{gap:12px}.stage{gap:14px}.stage:not(.phone){grid-template-columns:1fr}}
+@media(max-width:760px){header>div{height:54px}.intro{margin:17px 0 13px}.lab,.divider{display:none}.controls{gap:10px;padding:10px 0 14px}.group button,select,.nav button,.reset{font-size:13px;padding:7px 9px}.group button span{margin-right:4px}.nav{width:100%;display:grid;grid-template-columns:auto 1fr auto}.nav select{width:100%;max-width:none;min-width:0}.nav{grid-template-columns:auto minmax(0,1fr) auto}.nav button{min-width:0}.note{grid-template-columns:1fr;gap:15px}.stage.phone{grid-template-columns:1fr}.steps{gap:3px;margin:12px 0}.intro p{font-size:13px}.badge{font-size:11px}.cap{margin-bottom:5px}.reset{min-height:30px}h1{font-size:26px}.controls>div:last-child{width:100%}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#075a4d" d="M16 1 30 6v11q0 11-14 18Q2 28 2 17V6Z"/><path d="m8 11 6 6-6 6m9 0h7" fill="none" stroke="#a2ffdd" stroke-width="3"/></svg>Sentinel</div><span class="divider"></span><span class="lab">Interface review</span><span class="badge"><i></i>Simulation only</span></div></header>
+<main>
+<div class="intro row"><div><div class="eyebrow">RC.2 &nbsp; / &nbsp; UI redesign</div><h1>Guided setup storyboard</h1><p>Try a choice in either terminal. Both previews follow the same session.</p></div><button class="reset" id="restart">↺ &nbsp; Start at home</button></div>
+<div class="controls">
+<div><span class="legend">Layout</span><div class="group" id="layout" aria-label="Layout"></div></div>
+<div><span class="legend">Language</span><div class="group" id="lang" aria-label="Languages"></div></div>
+<label><span class="legend">Terminal</span><select id="size" aria-label="Terminal dimensions"><option>36 × 14</option><option>60 × 20</option><option selected>80 × 24</option><option>120 × 32</option></select></label>
+<div><span class="legend">Scene</span><div class="nav"><button id="prev">← Back</button><select id="scene" aria-label="Jump to scene"></select><button class="go" id="next">Next →</button></div></div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="steps" id="steps" aria-label="Scenes"></div>
+<div class="note"><div><h2 id="story"></h2><p id="description"></p></div><div><h2 id="caption"></h2><p id="idea"></p></div></div>
+<footer class="row"><span>Fictional host · No commands, credentials, or network requests · Changes stay in this tab.</span><button id="reset">Reset example</button></footer>
+</main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const sections=['Start|شروع','Local settings|تنظیمات محلی','Software|نرم‌افزار','Resources|منابع','Access|دسترسی','Protection|امنیت','Review|بازبینی','Recovery|بازیابی'];
+// Each scene shares an index, choices and navigation across both previews.
+const frames=[
+[0,'Home|خانه','How would you like to start?|از کجا شروع کنیم؟','Inspect the server before making changes.|پیش از تغییر، وضعیت سرور را بررسی کنید.',
+['Guided setup|راه‌اندازی گام‌به‌گام','Choose a task|انتخاب یک کار','Recovery|بازیابی'],'Home has three paths. Try a single task or jump directly to recovery.'],
+[0,'Inspection|بررسی','Check this server|بررسی وضعیت سرور','Read-only check. No changes yet.|فقط بررسی می‌کنیم. هنوز تغییری انجام نشده است.',
+['Continue|ادامه','System details|مشخصات سیستم~2 GiB','Check display|بررسی نمایش متن~Aa / آب'],'Show platform and recovery prerequisites before suggesting any changes. Display calibration belongs here and in Settings.'],
+[1,'Timezone|منطقهٔ زمانی','Which timezone should we use?|کدام منطقهٔ زمانی را می‌خواهید؟','Current timezone · UTC|منطقهٔ زمانی فعلی · UTC',
+['Keep current|بدون تغییر~UTC','Select Tehran|انتخاب تهران~Asia/Tehran','Choose another|انتخاب منطقهٔ دیگر~tzdata'],'Keep the current zone by default. Label the handoff to the system timezone picker and restore focus on return.'],
+[1,'DNS|نام دامنه','Change DNS settings?|تنظیمات دی‌ان‌اس تغییر کند؟','Keep the current resolver unless needed.|در صورت نیاز، سرویس فعلی را تغییر دهید.',
+['Keep current|بدون تغییر','Review providers|بررسی سرویس‌ها','Review custom DNS|بررسی تنظیم دستی'],'Show who manages DNS, the affected interface and the recovery path before any write.'],
+[2,'Mirrors|مخازن','Compare package mirrors?|مخازن نرم‌افزار را مقایسه کنیم؟','Testing contacts external servers.|آزمون با سرورهای بیرونی ارتباط می‌گیرد.',
+['Keep current|بدون تغییر','Test one mirror|آزمون یک مخزن','Compare all|مقایسهٔ همه'],'Ask before network tests. Show availability and speed separately and never silently switch sources.'],
+[2,'Updates|به‌روزرسانی','Update system packages?|بسته‌های سیستم به‌روز شوند؟','Upgrades can restart services.|ارتقا ممکن است سرویس‌ها را بازراه‌اندازی کند.',
+['Keep current|بدون تغییر','Refresh lists|دریافت فهرست‌ها','Review upgrades|بررسی ارتقا'],'Separate list refresh from package upgrades. Flag irreversible actions again during review.'],
+[2,'Tools|ابزارها','Which tools do you need?|کدام ابزارها را نیاز دارید؟','Show dependencies before installation.|پیش از نصب، وابستگی‌ها را ببینید.',
+['Skip tools|فعلاً هیچ‌کدام','Basic utilities|ابزارهای پایه','Network tools|ابزارهای شبکه'],'A package group opens an itemized preview. Keep the existing planner and recheck implicit refreshes.'],
+[3,'Swap & memory|حافظه و سواپ','How should we handle swap?|برای حافظهٔ سواپ چه کنیم؟','Active swap detected on this server.|سواپ فعال روی سرور شناسایی شد.',
+['Keep current swap|حفظ سواپ فعلی~2048 MiB','Review swap file|بررسی فایل سواپ~/swapfile','Review swappiness|بررسی تمایل به سواپ~20'],'An existing swap file is active. Keep is the safe default. Try selecting row 2, then change the size or language. Your choice follows you.','RAM · 2 GiB   /   No changes applied|حافظهٔ اصلی · ۲ گیگابایت   /   تغییری اعمال نشده است'],
+[3,'Network|شبکه','Inspect the network?|شبکه را بررسی کنیم؟','External tests need permission.|آزمون بیرونی به اجازه نیاز دارد.',
+['Skip checks|فعلاً رد شو','Local diagnostics|بررسی محلی','Review speed test|بررسی آزمون سرعت'],'Test bandwidth only after showing endpoint and estimated transfer. Keep diagnostic results separate from configuration.'],
+[4,'Administrator|مدیر سیستم','Do you have a backup login?|راه دیگری برای ورود دارید؟','Keep your current SSH session open.|نشست فعلی را باز نگه دارید.',
+['Leave access as is|حفظ دسترسی فعلی','Check admin user|بررسی حساب مدیر','Review key access|بررسی ورود با کلید'],'Require a tested second login before tightening access. This preview never asks for a real username or key.'],
+[4,'SSH access|ورود به سرور','Review remote access?|دسترسی از راه دور را بررسی کنیم؟','A failed login can lock you out.|ممکن است دسترسی خود را از دست بدهید.',
+['Keep current|بدون تغییر~22/tcp','Review SSH policy|بررسی سیاست ورود','Review a port change|بررسی تغییر درگاه'],'Stage SSH decisions separately. A real trial needs a recovery timer, a new login and explicit confirmation.'],
+[5,'Firewall|دیوارهٔ آتش','Review inbound traffic?|ترافیک ورودی را بررسی کنیم؟','Protect the current SSH route first.|ابتدا مسیر ورود فعلی را حفظ کنید.',
+['Keep current|بدون تغییر','Review allowed ports|بررسی درگاه‌های مجاز','Review login bans|بررسی مسدودسازی~Fail2Ban'],'Preserve current access. Show the planned rule diff and review login protection separately.'],
+[5,'Hardening|امن‌سازی','Inspect security settings?|تنظیمات امنیتی را بررسی کنیم؟','Review every proposed change.|هر تغییر پیشنهادی را بررسی کنید.',
+['Skip for now|فعلاً رد شو','Review protections|بررسی راهکارهای امنیتی','Check logging|بررسی ثبت رویدادها'],'Present existing controls and individual choices. Link to the audit, backups and official references.'],
+[6,'Plan|برنامه','Review your choices|انتخاب‌های خود را بازبینی کنید','',[],'This is a live list of your review requests. Select a row to revisit it. Real changes would need an exact diff, side effects and recovery details.'],
+[6,'Consent|تأیید','Continue the simulation?|شبیه‌سازی را ادامه دهیم؟','Nothing will run on your server.|هیچ کاری روی سرور اجرا نمی‌شود.',
+['Return to plan|بازگشت به برنامه','Show example trial|نمایش نمونهٔ آزمایشی'],'Default to declining. The next frame is a separate example of a risky change, independent of your plan.'],
+[7,'Access trial|آزمون دسترسی','Can you still sign in?|هنوز می‌توانید وارد شوید؟','Example · Automatic rollback in 01:45|نمونه · بازگردانی خودکار تا ۰۱:۴۵',
+['Roll back now|بازگردانی فوری','I tested a new login|ورود جدید را آزمودم'],'Static example only. A real timeout must be enforced independently of the terminal. Closing the window must never confirm a trial.'],
+[7,'Result|نتیجه','Example · Access verified|نمونه · دسترسی تأیید شد','A fresh login was verified.|ورود از یک نشست جدید تأیید شد.',
+['Review backups|بررسی پشتیبان‌ها','Return home|بازگشت به خانه'],'Separate example of a successful trial. Show completed, skipped and failed work, plus manual recovery instructions.'],
+[7,'Recovery|بازیابی','Review a backup|بررسی نسخهٔ پشتیبان','Example · Previous SSH settings|نمونه · تنظیمات قبلی ورود',
+['Return home|بازگشت به خانه','Preview differences|پیش‌نمایش تفاوت‌ها','Read recovery guide|راهنمای بازیابی'],'Recovery must stay reachable from home even if setup never completed. Restoration needs its own review.'],
+[0,'Choose a task|انتخاب کار','Where do you want to go?|کدام بخش را می‌خواهید؟','Choose a section to inspect.|برای بررسی یک بخش را انتخاب کنید.',
+sections.slice(1),'A single-task shortcut into the same screens. Use Back to return here.']
+];
+const layouts=['Focus','Navigator','Plain'];
+const details=['One question at a time with a fixed footer. Best for narrow SSH sessions and users following setup in order.','Jump between chapters on wide screens. Below 80 columns, keep the same choices and collapse the rail into the section title.','Numbered rows and a text cursor work without color. Keep the same warnings, ordering and keyboard controls.'];
+const samples={
+  1:[
+    null,
+    ['System details|مشخصات سیستم','Ubuntu 24.04 · 2 GiB RAM · 2 GiB swap|اوبونتو ۲۴٫۰۴ · دو گیگابایت رم و دو گیگابایت سواپ'],
+    ['Display check|بررسی نمایش متن','Check letter order and spacing · آب · 22/tcp|ترتیب حروف و فاصله‌ها را ببینید · آب · 22/tcp']
+  ],
+  17:[
+    null,
+    ['Example differences|نمونهٔ تفاوت‌ها','SSH port · Current 2222 · Backup 22|درگاه ورود · فعلی ۲۲۲۲ · پشتیبان ۲۲'],
+    ['Recovery guide|راهنمای بازیابی','Keep console access. Verify the backup and test a fresh login after recovery.|کنسول را باز نگه دارید. پشتیبان را بررسی کنید و پس از بازیابی دوباره وارد شوید.']
+  ]
+};
+let sample=null;
+let scene=7, mode=1, lang=2, historyStack=[], picked=frames.map(()=>0);
+const pad=n=>String(n).padStart(2,'0');
+const translate=(s,fa)=>s.split('|')[+fa] || s.split('|')[0];
+const segment=i=>i===7?17:frames.findIndex(f=>f[0]===i);
+const requests=()=>picked.flatMap((v,i)=>v&&i>=2&&i<=12?[i]:[]);
+const plan=()=>['Continue to review|ادامه برای تأیید',...requests().map(i=>{
+  const [,title,,,list]=frames[i];
+  return [false,true].map(f=>translate(title,f)+' · '+translate(list[picked[i]].split('~')[0],f)).join('|');
+})];
+const choices=()=>sample?['Back|بازگشت']:scene===13?plan():frames[scene][4];
+const idText=i=>pad(i+1)+' · '+translate(frames[i][1],false);
+function group(id,items,active){
+  by(id).innerHTML=items.map((s,i)=>`<button data-${id}="${i}" aria-pressed="${i===active}">${id==='layout'?'<span>'+ 'ABC'[i] +'</span>':''}${s}</button>`).join('');
+}
+function terminal(fa,cols,rows){
+  const t=s=>translate(s,fa);
+  let [chapter,title,question,hint,,,extra]=frames[scene];
+  if(sample)[question,hint]=sample;
+  const rail=mode===1&&cols>=80;
+  const compact=cols===36;
+  const options=choices().map((entry,i)=>{
+    const [label,value]=entry.split('~');
+    const on=sample||i===picked[scene];
+    return `<button class="opt ${on?'active':''}" aria-pressed="${on}" data-pick="${i}"><bdi class="pointer">${on?(fa?'&lt;':'&gt;'):''}</bdi><bdi>${pad(i+1)}</bdi><span>${t(label)}</span>${value?'<bdi class="value">'+value+'</bdi>':''}</button>`;
+  }).join('');
+  const text=scene===13?(requests().length?requests().length+t(' items to review| مورد برای بررسی'):t('No changes requested.|تغییری درخواست نشده است.')):t(hint);
+  const nav=(key,label,action)=>`<button data-action="${action}"><bdi>${key}</bdi>${t(label)}</button>`;
+  return `<div class="slot ${compact?'compact':''} ${mode===2?'plain':''}" style="--max:${cols*10.6}px;--cols:${cols};--rows:${rows}">
+    <div class="cap"><strong class="${fa?'fa':''}">${t('English|فارسی')}</strong><span>${cols} × ${rows} &nbsp; · &nbsp; ${fa?'RTL':'LTR'}</span></div>
+    <div class="terminal"><div class="terminal-top"><span class="lights"><i></i><i></i><i></i></span>demo-01 · Ubuntu 24.04</div>
+    <div class="viewport" dir="${fa?'rtl':'ltr'}" lang="${fa?'fa':'en'}">
+    <div class="top"><bdi>SENTINEL</bdi><small>${t(scene===0?'Home|خانه':scene>=15?'Examples|نمونه‌ها':scene===18?'Tasks|کارها':'Guided setup|راه‌اندازی گام‌به‌گام')}</small><bdi>${pad(scene+1)} / ${frames.length}</bdi></div>
+    <div class="track"><i style="width:${100*(scene+1)/frames.length}%"></i></div>
+    <div class="body">${rail?'<div class="rail">'+sections.map((s,i)=>`<button data-jump="${segment(i)}" class="${i===chapter?'active':''}"><bdi>${pad(i+1)}</bdi> ${t(s)}</button>`).join('')+'</div>':''}
+    <div class="content">
+    <div class="where">${t(sections[chapter])} &nbsp; / &nbsp; ${t(title)}</div>
+    <div class="question">${t(question)}</div>
+    <div class="hint ${[5,9,10,11,14,15].includes(scene)?'warn':''}">${text}</div>
+    <div class="opts">${options}</div>
+    ${extra?'<div class="hint extra">'+t(extra)+'</div>':''}
+    </div></div>
+    <div class="bottom">${nav('Esc',scene?'Back|بازگشت':'Home|خانه','back')}${scene>=2&&scene<=12?nav('S','Skip|رد شو','skip'):nav('↑↓','Move|حرکت','move')}${nav('Enter','Select|انتخاب','select')}</div>
+    </div></div></div>`;
+}
+function paint(){
+  const [cols,rows]=by('size').value.split(' × ').map(Number);
+  group('layout',layouts,mode);
+  group('lang',['English','فارسی','Both'],lang);
+  by('stage').className='stage'+(lang===2?'':' single')+(cols===36?' phone':'');
+  by('stage').innerHTML=(lang!==1?terminal(false,cols,rows):'')+(lang!==0?terminal(true,cols,rows):'');
+  by('scene').selectedIndex=scene;
+  by('prev').disabled=scene===0;
+  by('next').disabled=scene===frames.length-1;
+  by('story').textContent=idText(scene);
+  by('description').textContent=frames[scene][5];
+  by('caption').textContent='ABC'[mode]+' · '+layouts[mode];
+  by('idea').textContent=details[mode];
+  by('steps').innerHTML=frames.map((_,i)=>`<button data-jump="${i}" class="${i===scene?'current':i<scene?'passed':''}" aria-label="${idText(i)}" title="${idText(i)}"><i></i></button>`).join('');
+  document.querySelectorAll('.content').forEach(box=>{
+    const row=box.querySelector('.active');
+    if(row.offsetTop+row.offsetHeight>box.offsetTop+box.clientHeight)box.scrollTop=row.offsetTop-box.offsetTop-box.clientHeight+row.offsetHeight;
+  });
+}
+function go(i,remember=true){
+  if(i<0||i>=frames.length)return;
+  sample=null;
+  if(remember&&scene!==i)historyStack.push(scene);
+  scene=i;
+  if([13,14,15].includes(i))picked[i]=0;
+  paint();
+}
+function pick(i){
+  if(sample)return action("back");
+  if(i<0||i>=choices().length)return;
+  picked[scene]=i;
+  paint();
+}
+function action(a){
+  const n=picked[scene];
+  if(sample){sample=null;return paint()}
+  if(a==='move')return pick((n+1)%choices().length);
+  if(a==='back')return go(historyStack.pop()??Math.max(0,scene-1),false);
+  if(a==='skip'&&scene>=2&&scene<=12){picked[scene]=0;return go(scene+1)}
+  if(a!=='select')return;
+  if(samples[scene]?.[n]){sample=samples[scene][n];return paint()}
+  if(scene===0)return go([1,18,17][n]);
+  if(scene===18)return go(segment(n+1));
+  if(scene===13)return go(n?requests()[n-1]:14);
+  if(scene===14)return go(n?15:13);
+  if(scene===15)return go(n?16:17);
+  if(scene===16)return go(n?0:17);
+  if(scene===17)return go(0);
+  go(scene+1);
+}
+by('scene').innerHTML=frames.map((_,i)=>'<option>'+idText(i)+'</option>').join('');
+by('scene').onchange=e=>go(e.target.selectedIndex);
+by('size').onchange=paint;
+by('next').onclick=()=>go(scene+1);
+by('prev').onclick=()=>go(scene-1);
+by('restart').onclick=()=>{historyStack=[];go(0,false)};
+by('reset').onclick=()=>{historyStack=[];picked.fill(0);go(7,false)};
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const d=button.dataset;
+  if('pick' in d)pick(+d.pick);
+  if('action' in d)action(d.action);
+  if('jump' in d)go(+d.jump);
+  if('layout' in d){mode=+d.layout;paint()}
+  if('lang' in d){lang=+d.lang;paint()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select'))return;
+  const key=e.key;
+  const count=choices().length;
+  if(['ArrowDown','j'].includes(key))action('move');
+  else if(['ArrowUp','k'].includes(key))pick((picked[scene]+count-1)%count);
+  else if(key==='Enter'&&!e.target.matches('button'))action('select');
+  else if(key==='Escape')action('back');
+  else if(key.toLowerCase()==='s')action('skip');
+  else if(/^[1-9]$/.test(key))pick(+key-1);
+  else return;
+  e.preventDefault();
+});
+if(innerWidth<680)by('size').selectedIndex=0;
+paint();
+</script>
+</body>
+</html>

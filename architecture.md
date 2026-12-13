@@ -6,7 +6,7 @@ This document records the intended behavior and review criteria. The tree below 
 
 ## Implementation status
 
-**v0.9.0 is the original compatibility baseline.** The first nine milestones are preserved below. The revised path to stable includes six development milestones and a release rehearsal. See the [release checklist](docs/release-review.md) for evidence and outstanding work. A roadmap entry alone makes no support guarantee.
+**v0.9.0 is the original compatibility baseline.** The first nine milestones are preserved below. The revised path to stable includes six development milestones, a release rehearsal and a dedicated UI redesign candidate. See the [release checklist](docs/release-review.md) for evidence and outstanding work. A roadmap entry alone makes no support guarantee.
 
 The [guided setup and INI paths](docs/automation.md) share a planner for APT actions, tool groups and timezone decisions. Profiles default to preview. A change requires explicit unattended mode or interactive approval. A second check compares the plan inside the shared lock. The installer sends validated values to a fixed worker as positional arguments. SSH and firewall trials remain interactive.
 
@@ -22,7 +22,7 @@ Entry 11 handles [network defaults and bounded tests](docs/network.md). The dire
 
 Entry 12 covers [local Pulse and Lynis reports, private transaction history and scoped recovery](docs/audit.md). On-demand Pulse reads local state and dpkg history. Scheduled reports, login integration and advisory feeds remain proposals. Recovery checks the manifest, pre-change copies, live values and post-change checksums for single-file sysctl changes. Ubuntu CI exercises a TCP change and restore in a private network namespace. Offline fixtures cover drift, recovery after failed writes and redacted report output.
 
-The [shared dialog layer](docs/translation.md) supports operational Persian menus and per-account language selection. The [Persian display preview](docs/persian.md) exercises static labels only. Native mode sends Unicode in logical order. Whiptail remains an alternate renderer. The terminal client controls fonts. Native mode was confirmed on one Android SSH client. The preview has no task dispatch or package installation.
+The [shared dialog layer](docs/translation.md) supports operational Persian menus and per-account language selection. The [Persian display preview](docs/persian.md) exercises static labels only. The current English UI uses Whiptail. Persian uses native logical-order Unicode. The [UI redesign](docs/ui-redesign.md) will remove this language-dependent layout split. The terminal client controls fonts. Native mode was confirmed on one Android SSH client. The preview has no task dispatch or package installation.
 
 Guided setup handles packages and timezone. Swap, DNS and mirror changes run independently. The larger menu below remains the target. Shared lock, file backup and error recovery code for these three maintenance modules lives in `src/core/changes.sh`. Tests use real terminal dialogs and simulated system changes. Additional VM validation and recovery support for other configuration types remain pending.
 
@@ -32,7 +32,7 @@ Guided setup handles packages and timezone. Swap, DNS and mirror changes run ind
 
 The opening screen shows the operating system, architecture, virtualization, memory, swap, storage and timezone. Give users separate choices for fresh setup and maintenance. Both workflows inspect existing state. A fresh setup never authorizes wiping server data.
 
-Use Whiptail with a dark background, cyan headings and green success indicators. Include text labels for every status. Adapt to narrow SSH terminals, handle Back, Skip and Cancel, and explain how to install missing prerequisites before requesting any changes. Keep prompts attached to the controlling terminal even when the script is downloaded with curl.
+Pending design approval, use the [same screen model](docs/ui-redesign.md) across terminal sizes and languages. Select layout by available space and terminal capabilities. Include text labels for every status. Adapt to narrow SSH terminals, handle Back, Skip and Cancel, and explain how to install missing prerequisites before requesting any changes. Keep prompts attached to the controlling terminal even when the script is downloaded with curl.
 
 | Menu | Entry |
 | --- | --- |
@@ -175,6 +175,8 @@ These are development targets. Record the change, primary sources, tests, recove
 | v0.14.0 | Module framework | Register reviewed modules at build time. Test a contributor example through discovery, planning, validation, execution, verification, status and applicable rollback. Keep external code loading out of the privileged path |
 | v0.15.0 | Compatibility and recovery | Repeat the platform matrix, test interrupted and failed changes, remote access recovery, swap through reboot and profile replay. Publish the exact scope, failures and unsupported configurations |
 | v1.0.0-rc.1 | Release rehearsal | Rebuild from a clean checkout, verify candidate signatures, attestations and checksums, test a documented install and recovery on disposable VMs, and record unresolved issues |
+| v1.0.0-rc.1.1 | Swappiness correction | [Protect unmarked files](docs/swap.md#existing-swappiness-files) and verify recovery. Development snapshot only |
+| **v1.0.0-rc.2** | **[UI redesign](docs/ui-redesign.md)** | Approve the [storyboard](docs/ui-storyboard.html) first. Extend Guided setup beyond three questions, unify navigation and state across locales, test resize and plain mode, and verify Persian on Bitvise and Android. Complete the terminal matrix before resuming the final review |
 | v1.0.0 | Stable release | Review the [release evidence](docs/release-review.md), obtain explicit maintainer approval, verify the final versioned bytes and provenance, then publish and check the download |
 
 ### After stable
