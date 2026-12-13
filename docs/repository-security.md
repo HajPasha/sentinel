@@ -2,11 +2,11 @@
 
 [Release review](release-review.md) · [Contributing](../CONTRIBUTING.md) · [Private reporting](../SECURITY.md)
 
-Reviewed 2026-12-13. These are configuration instructions. Committing JSON does not enable GitHub settings. Verify active rules separately and record their effect before declaring this gate complete.
+Reviewed 2026-12-13. These are configuration instructions. Committing JSON does not enable GitHub settings. The [review log](evidence.md#roadmap-review-log) records the verified main and release tag rules. Recheck after changes.
 
 ## Test and review
 
-1. The test jobs in the [check workflow](../.github/workflows/test.yml) uses disposable hosted machines and read-only repository access. Pull requests, pushes to main, manual runs and weekly runs exercise the same matrix. Keep environment secrets, signing identities and release access out of these jobs. Review new contributor workflows before approving execution. See [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+1. The test jobs in the [check workflow](../.github/workflows/test.yml) use disposable hosted machines and read-only repository access. Pull requests, pushes to main, manual runs and weekly runs exercise the same matrix. Keep environment secrets, signing identities and release access out of these jobs. Review new contributor workflows before approving execution. See [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use).
 2. Checkout is pinned to a full commit and credential persistence is off. Dependabot proposes action updates weekly. Verify the upstream tag, release notes and commit before merging. [The workflow check](../scripts/check-workflows.sh) checks downloaded [actionlint](https://github.com/rhysd/actionlint/releases/tag/v1.7.12) and [zizmor](https://github.com/zizmorcore/zizmor/releases/tag/v1.33.1) binaries against recorded SHA-256 values before running them. Review these tool versions and digests manually during release preparation. Two newer hosted runner labels are declared for the linter only.
 3. The acceptance job requires every job group to succeed. Its dependency list and expected count must change together. Failed, skipped and cancelled groups cannot satisfy its assertion. Inspect the merge revision and rerun after changes.
 
