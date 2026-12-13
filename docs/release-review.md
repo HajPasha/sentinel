@@ -11,7 +11,7 @@
 | Profiles | [Portable choices](automation.md) are compared to an identical fixture across six runners. [Tests](../tests/profiles.py) exclude secrets and access policy and reject malformed schemas. |
 | Contributions | [Module registration](modules.md) and [fixture](../tests/modules.py) cover registration, unsupported inputs, cancellation, status and rollback. Every bundled module still requires code review. |
 | Recovery | [0.15 matrix](compatibility.md#0150-verification) and [fixture boundaries](testing.md#access-and-interruption-checks-for-015) document real guest, loopback and simulated failures. |
-| Candidate | Check the successful main revision and both provenance jobs before using the draft. The stable revision requires its own build and approval. |
+| Candidate | The [main run 49085641816](https://github.com/HajPasha/sentinel/actions/runs/49085641816) passed both provenance jobs. See the [candidate matrix](compatibility.md) and [draft](release-draft.md). The stable revision requires its own build and approval. |
 
 ## Requirements for a release draft
 
@@ -30,6 +30,6 @@ Leave a box open while any required evidence is missing. For each completed item
 
 Keep the stable tag and public release pending until the maintainer explicitly approves the draft. A candidate signature applies only to its own bytes. Rebuild and verify the exact final artifact if any bytes or version metadata change. Before publication verify the final assets and release permissions. After publication download the versioned artifact independently, recheck its digest and provenance and link the results here. Stop distribution and document recovery if verification fails.
 
-## Evidence still needed from earlier modules
+## Source review
 
 Start with the [operator’s guide and source map](operations.md) and [swap record](swap.md). Check each supported package version during final review. Keep per-platform gaps explicit in the compatibility results.

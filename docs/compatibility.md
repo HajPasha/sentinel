@@ -1,5 +1,33 @@
 # Sentinel compatibility results
 
+## 1.0.0-rc.1 verification
+
+[Commit](https://github.com/HajPasha/sentinel/commit/3275e398ac2c191073232221c837df9d4e916b22) · [Workflow run](https://github.com/HajPasha/sentinel/actions/runs/49085641816)
+
+| Distribution | AMD64 | ARM64 | Scenario |
+| --- | --- | --- | --- |
+| Ubuntu 22.04 | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329118) | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328920) | Disposable VM, export, preview, install, timezone, repeat |
+| Ubuntu 24.04 | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329078) | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328973) | Disposable VM, export, preview, install, timezone, repeat |
+| Ubuntu 26.04 | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329024) | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329376) | Disposable VM, export, preview, install, timezone, repeat |
+| Debian 12 | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329028) | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329043) | Unprivileged tests inside a slim container |
+| Debian 13 | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328943) | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328937) | Unprivileged tests inside a slim container |
+
+| Additional checks | Result |
+| --- | --- |
+| ShellCheck, rebuild and regression suite | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328970) |
+| actionlint and zizmor | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328968) |
+| Separate sshd, fresh login, listener migration and rollback | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329041) |
+| Isolated UFW, Fail2Ban, TCP setting, fresh SSH login and timer | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990328771) |
+| Offline 2 GiB Ubuntu 24.04 AMD64 VM, reboot and recovery | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329018) |
+| All seven groups | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150992007729) |
+| Main push only, keyless build provenance and draft artifact | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150992039275) |
+| Independent download, verification, modified-copy rejection and local install | [Pass](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150992083208) |
+
+
+The [upgrade check](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150990329078) ran on Ubuntu 24.04 AMD64. It checked the earlier digest, replaced a private 0.9.0 installation, read the legacy profile, reverted the file and compared it with the original. The separate VM test exercised profile application. See [the draft](release-draft.md) for identity and verification details.
+
+The access trial uses loopback. Full Debian hosts, provider-side firewalls, interactive TOTP, socket-activated port migration and the expanded Android interface remain outside this run. The same scope limits apply to the historical evidence.
+
 ## 0.15.0 verification
 
 [Commit](https://github.com/HajPasha/sentinel/commit/3daa7eb9122b0bd711b74787536dba2ab983a749) · [Workflow run](https://github.com/HajPasha/sentinel/actions/runs/49033791946)
@@ -57,4 +85,4 @@ A [repeat run](https://github.com/HajPasha/sentinel/actions/runs/49004205578/job
 
 ## Limits before stable release
 
-Swap across reboot has coverage only on the Ubuntu 24.04 AMD64 guest. Additional work includes live DNS and mirror changes, BBR and queue persistence, SSH socket activation, TOTP enrollment and remote access through a provider firewall. A local pass cannot guarantee that you will retain remote access. Use a disposable clone, console and snapshot for those scenarios. Artifact signing and stable release verification remain open.
+Swap across reboot has coverage only on the Ubuntu 24.04 AMD64 guest. Additional work includes live DNS and mirror changes, BBR and queue persistence, SSH socket activation, TOTP enrollment and remote access through a provider firewall. A local pass cannot guarantee that you will retain remote access. Use a disposable clone, console and snapshot for those scenarios. This historical run predates candidate signing. Stable verification remains open.
