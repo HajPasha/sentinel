@@ -2,7 +2,7 @@
 
 [Roadmap](../architecture.md#release-roadmap) · [How to record evidence](evidence.md) · [Current compatibility results](compatibility.md)
 
-**Step 3 is paused.** Agree on the [RC.2 UI redesign](ui-redesign.md) during step 2 before resuming final review. Keep v1.0.0 and its tag on hold. See the [draft notes, candidate checksum and verification procedure](release-draft.md). Use the [review log](evidence.md#roadmap-review-log) for the revision and CI record. The earlier trials below refer to the exact builds named in that log.
+**Step 3 is paused.** The [Saffron design](saffron.md) is approved. Verify the [RC.2 terminal matrix](ui-redesign.md#acceptance-matrix) during step 2 before resuming final review. Keep v1.0.0 and its tag on hold. The [draft notes](release-draft.md) and [review log](evidence.md#roadmap-review-log) describe earlier builds.
 
 | Area | Evidence and remaining work |
 | --- | --- |

@@ -2,11 +2,11 @@
 
 [Project overview](../README.md) · [Example INI](../config/example.ini) · [Recovery](audit.md)
 
-A profile controls the same three decisions as **4 · Guided setup**. Start with a preview on each target server. The first run can require repository access and package changes. Use a disposable VM to check a profile before scheduling it on a production host.
+Profiles cover APT, tool groups and timezone. The [expanded wizard](saffron.md) also has DNS, mirrors, individual package picks and swap. Those choices stay outside saved profiles. Preview every profile on each target before applying.
 
 ## Preview without making changes
 
-For a keyboard-driven preview, run `bash sentinel.sh --setup --dry-run` in a terminal with Whiptail installed. This path skips dependency installation and ends at the review screen. For an ordinary text report without a terminal, use a config file.
+Run `bash sentinel.sh --setup --dry-run` for the interactive preview. It skips dependency installation and ends at review. Keep DNS and mirrors to stay offline. For a text preview without a terminal, use a config file.
 
 After downloading and reviewing the standalone script, choose a new file name in a directory you control. The template is embedded in the script and requests no changes.
 

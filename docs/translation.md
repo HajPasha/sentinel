@@ -1,5 +1,7 @@
 # Translate Sentinel without editing Bash
 
+The [Saffron wizard](saffron.md) also uses a data-only [guide catalog](../locales/guide/fa.json). Copy [the guide starter](../locales/guide/ko.template.json) to `locales/guide/ko.json` alongside the main language file. Keep the English labels as keys. This template adds four examples. Missing guide languages fall back to English.
+
 [Contributing](../CONTRIBUTING.md) · [Persian instructions](persian.md) · [English messages](../locales/en.json) · [Korean starter](../locales/ko.template.json)
 
 ## Your first translation

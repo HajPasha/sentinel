@@ -45,13 +45,13 @@ admin_run() {
     /usr/bin/flock -n -o -E 75 "$root/lock" /bin/bash -c "$mocks"$'\n'"$body" "$@"
 }
 fail=yes
-if guided_setup; then exit 1; fi
+if classic_setup; then exit 1; fi
 grep -q 'backup -a /etc/localtime' "$root/actions"
 grep -q update "$root/actions"
 if grep -Eq 'upgrade|wizard' "$root/actions"; then exit 1; fi
 : > "$root/actions"
 fail=no
-guided_setup
+classic_setup
 grep -q 'upgrade' "$root/actions"
 grep -q 'install git' "$root/actions"
 grep -q 'wizard tzdata' "$root/actions"
@@ -62,7 +62,7 @@ selected=keep
 for action in keep refresh upgrade; do
     for bundle in skip base admin net all; do
         printf '[setup]\napt=%s\ntools=%s\ntimezone=keep\n' "$action" "$bundle" >"$root/plan"
-        guided_setup preview >"$root/wizard"
+        classic_setup preview >"$root/wizard"
         config_setup "$root/plan" preview >"$root/config"
         cmp "$root/wizard" "$root/config"
     done

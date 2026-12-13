@@ -72,6 +72,7 @@ render_sources() {
     function known(u) {
         sub(/^https?:\/\//,"",u); sub(/\/$/,"",u)
         if (u=="mirror.arvancloud.ir/"path || u=="mirror.iranserver.com/"path || u=="mirrors.edge.kernel.org/"path) return 1
+        if (path=="ubuntu" && u=="mirror.math.princeton.edu/pub/ubuntu") return 1
         if (path=="ubuntu") return u ~ /^([a-z][a-z]\.)?archive\.ubuntu\.com\/ubuntu$/
         if (path=="ubuntu-ports") return u=="ports.ubuntu.com/ubuntu-ports"
         return path=="debian" && u=="deb.debian.org/debian"
@@ -108,7 +109,11 @@ render_sources() {
 
 mirror_change() {
     local url=$1 path=$2 code=$3 approved=$4 file
-    known_mirrors "$path" iran | grep -Fx -- "$url" >/dev/null || return 1
+    if [[ ${5:-} == guided ]]; then
+        [[ $url =~ ^https://([A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(/[A-Za-z0-9_-]+)+$ ]] || return 1
+    else
+        known_mirrors "$path" iran | grep -Fx -- "$url" >/dev/null || return 1
+    fi
     for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.{list,sources}; do
         [[ -f $file && ! -L $file ]] || continue
         [[ $'\n'$approved == *$'\n'"$file"$'\n'* ]] || continue

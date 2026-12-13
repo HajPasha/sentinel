@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1.2 · Saffron development preview
+
+- Implement [eight-step guided setup](docs/saffron.md) with one bilingual terminal layout, opt-in DNS and archive comparisons, individual tools, swap detection and an editable review.
+- Ask **Start system package updates?** with **Yes (recommended)** and **No, skip**. Separate upgrade consent from the index refresh needed for selected work.
+- Move diagnostics to Troubleshooting and defer access and protection menus. Keep existing CLI commands and profile fields. RC.2 acceptance and publication are pending.
+
 ## 1.0.0-rc.1.1 · Development correction
 
 - Refuse ambiguous swappiness files before changing the file or live value. Preserve marked files with extra lines, linked files and legacy unmarked settings. Test repeat application and restoration. The RC.1 signature applies only to its original bytes.
