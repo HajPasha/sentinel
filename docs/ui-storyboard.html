@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:">
-<title>Sentinel · UI redesign · Interactive storyboard</title>
+<title>Sentinel · UI redesign · Adaptive layout and palette review</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172b32;--muted:#526972;--accent:#086656;--line:#cfd9d8;--paper:#f3f5f2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--fa:Vazirmatn,Tahoma,'Noto Sans Arabic',Arial,sans-serif}
@@ -20,7 +20,6 @@ header>div{height:64px;gap:14px}
 .badge{margin-left:auto;background:#e6f4ea;color:#155947;padding:6px 11px;border-radius:20px;gap:7px;font-size:12px;font-weight:650}
 .badge i{height:7px;width:7px;background:#269877;border-radius:50%}
 .row{justify-content:space-between;gap:12px;flex-wrap:wrap}
-.intro{margin:28px 0 18px}
 .eyebrow,.legend{font:650 11px/1.5 var(--mono);letter-spacing:1.55px;color:var(--accent);text-transform:uppercase}
 h1{font-size:clamp(26px,3vw,39px);line-height:1.14;letter-spacing:-1.45px;margin:6px 0 8px}
 p{margin:0;color:var(--muted)}
@@ -33,9 +32,8 @@ button:hover:not(:disabled),select:hover{background:#dce7e2}
 .group{padding:3px;background:#e2e8e4;border-radius:10px;gap:2px}
 .group button,select,.nav button,.reset{font-size:14px;border-radius:7px;padding:8px 14px;min-height:36px;font-weight:600;white-space:nowrap}
 .group button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0e2e2926;color:var(--accent)}
-#layout button[aria-pressed=true],.nav .go{background:#0b6256;color:white}
-.nav .go:hover:not(:disabled),#layout button[aria-pressed=true]:hover{background:#094d46}
-.group button span{font:600 11px var(--mono);margin-right:7px;opacity:.72}
+.nav .go{background:#0b6256;color:white}
+.nav .go:hover:not(:disabled){background:#094d46}
 select,.nav button,.reset{border:1px solid #c7d3cf;background:#fff}
 .reset{font-size:13px;font-weight:550}
 .nav{gap:7px}
@@ -47,20 +45,19 @@ select,.nav button,.reset{border:1px solid #c7d3cf;background:#fff}
 .cap{height:22px;justify-content:space-between;font:600 12px var(--mono);color:#51676d;margin:0 2px 9px}
 .cap strong{font:700 14px Arial,sans-serif;color:var(--ink)}
 .fa{font-family:var(--fa)!important}
-.terminal{--dark:#101c26;--fg:#e4edf4;--dim:#9fb4c0;--mint:#65e8c0;--yellow:#f6cb75;background:var(--dark);color:var(--fg);border:1px solid #263a46;border-radius:13px;overflow:hidden;box-shadow:0 7px 16px #132f3220}
-.terminal-top{padding:10px 15px;justify-content:space-between;background:#1f303c;color:#c0d0da;font:12px var(--mono)}
+.terminal{background:var(--dark);color:var(--fg);border:1px solid var(--rule);border-radius:13px;overflow:hidden;box-shadow:0 7px 16px #132f3220}
+.terminal-top{padding:10px 15px;justify-content:space-between;background:var(--chrome);color:var(--dim);font:12px var(--mono)}
 .lights{display:flex;gap:5px}
-.lights i{display:block;width:8px;height:8px;border-radius:50%;background:#68828d}
-.lights i:first-child{background:#5fc8ae}
+.lights i{display:block;width:8px;height:8px;border-radius:50%;background:var(--rule)}
 .viewport{--unit:clamp(12px,calc(99cqw / var(--cols) / .606),17px);font:var(--unit)/1.44 var(--mono);height:calc(var(--rows) * 1.48em);display:flex;flex-direction:column;padding:1em 1.4em;overflow:auto;scrollbar-width:thin}
 @container (max-width:570px){.slot:not(.compact) .rail{width:30%;font-size:.87em}.slot:not(.compact) .body{gap:.65em}.opt{padding-inline:.25em;gap:.45em}}
 .viewport[dir=rtl]{font-family:var(--fa);line-height:1.44}
 bdi{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
 .top,.bottom{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;gap:.45em}
-.top{border-bottom:1px solid #334956;padding-bottom:.65em;font-weight:650}
+.top{border-bottom:1px solid var(--rule);padding-bottom:.65em;font-weight:650}
 .top bdi{color:var(--mint);letter-spacing:.02em}
 .top small{color:var(--dim);font-size:.92em;font-weight:400}
-.track{height:3px;flex-shrink:0;background:#344852}
+.track{height:3px;flex-shrink:0;background:var(--rule)}
 .track i{display:block;background:var(--mint);height:100%}
 .body{display:flex;flex:1;min-height:0;gap:1.4em}
 .content{align-self:stretch;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;scrollbar-width:thin;padding:.45em 0;gap:.35em}
@@ -70,29 +67,27 @@ bdi{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
 .hint.warn,.warn{color:var(--yellow)}
 .opts{margin:.46em 0;display:grid;gap:.15em}
 .opt,.rail button,.bottom button{display:flex;align-items:center;font:inherit;text-align:start;padding:.31em .55em;gap:.75em}
-.opt{min-height:2em;width:100%;line-height:1.4}
-@container (max-width:400px){.slot:not(.compact) .opt{flex-wrap:wrap;overflow-wrap:anywhere}.slot:not(.compact) .opt .value{margin-inline-start:auto}}
+.opt{min-height:2em;width:100%;line-height:1.4;overflow-wrap:anywhere}
+@container (max-width:400px){.slot:not(.compact) .opt{flex-wrap:wrap}.slot:not(.compact) .opt .value{margin-inline-start:auto}}
 .opt bdi{flex-shrink:0}
 .opt .value{color:var(--dim);margin-inline-start:auto;font-size:.95em}
 .opt .pointer{width:1em;color:var(--mint)}
-.opt.active{background:var(--mint);color:#092820;font-weight:700}
+.opt.active{background:var(--mint);color:var(--dark);font-weight:700}
 .opt.active .value,.opt.active .pointer{color:inherit}
-.terminal button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--mint);background:#284852;color:#ecfff8}
-.terminal .active:hover .value{color:inherit}
-.bottom{border-top:1px solid #334956;padding-top:.45em;color:var(--dim)}
+.terminal button:hover:not(:disabled,.active){box-shadow:inset 0 0 0 1px var(--mint);background:var(--tint);color:var(--fg)}
+.terminal button.active:hover{box-shadow:inset 0 0 0 2px currentColor}
+.bottom{border-top:1px solid var(--rule);padding-top:.45em;color:var(--dim)}
 .bottom button{padding:.1em .2em;gap:.32em;white-space:nowrap}
 .bottom bdi{color:var(--mint)}
-.rail{width:15.5em;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;padding-inline-end:1em;border-inline-end:1px solid #334956;scrollbar-width:thin}
+.rail{width:15.5em;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;padding-inline-end:1em;border-inline-end:1px solid var(--rule);scrollbar-width:thin}
 .rail button{display:block;white-space:nowrap;color:var(--dim);padding:.26em .4em;text-overflow:ellipsis;overflow:hidden;flex-shrink:0}
 @container (max-width:570px){.rail button{white-space:normal;overflow-wrap:anywhere}}
-.rail .active{color:var(--mint);background:#203e40}
-.plain .terminal-top{background:#1f2529}
-.plain .viewport{background:#101316;--mint:#fff;--dim:#c7cdd0}
+.rail .active{color:var(--mint);background:var(--tint)}
 .plain .content{justify-content:start;padding-top:1.4em}
-.plain .opt.active{background:transparent;color:#fff;text-decoration:underline}
+.plain .opt.active{background:transparent;color:var(--fg);text-decoration:underline}
 .plain .opt{padding-inline:0}
 .plain .track,.plain .hint.extra{display:none}
-.compact .viewport{padding:.55em .72em;--unit:min(17px,calc(98cqw / var(--cols) / .61))}
+.compact .viewport{padding:.55em .72em;--unit:min(17px,max(12px,calc(98cqw / var(--cols) / .61)))}
 .compact .top{padding-bottom:.24em}
 .compact .bottom{padding-top:.28em}
 .compact .opt{min-height:1.6em;padding:.1em .22em;gap:.38em}
@@ -114,23 +109,95 @@ bdi{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
 footer{padding:14px 0 24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 footer button{padding:4px;color:var(--accent);font-weight:bold}
 @media(max-width:1050px){.controls{gap:12px}.stage{gap:14px}.stage:not(.phone){grid-template-columns:1fr}}
-@media(max-width:760px){header>div{height:54px}.intro{margin:17px 0 13px}.lab,.divider{display:none}.controls{gap:10px;padding:10px 0 14px}.group button,select,.nav button,.reset{font-size:13px;padding:7px 9px}.group button span{margin-right:4px}.nav{width:100%;display:grid;grid-template-columns:auto 1fr auto}.nav select{width:100%;max-width:none;min-width:0}.nav{grid-template-columns:auto minmax(0,1fr) auto}.nav button{min-width:0}.note{grid-template-columns:1fr;gap:15px}.stage.phone{grid-template-columns:1fr}.steps{gap:3px;margin:12px 0}.intro p{font-size:13px}.badge{font-size:11px}.cap{margin-bottom:5px}.reset{min-height:30px}h1{font-size:26px}.controls>div:last-child{width:100%}}
+@media(max-width:760px){header>div{height:54px}.intro{margin:17px 0 13px}.lab,.divider{display:none}.controls{gap:10px;padding:10px 0 14px}.group button,select,.nav button,.reset{font-size:13px;padding:7px 9px}.nav{width:100%;display:grid;grid-template-columns:auto 1fr auto}.nav select{width:100%;max-width:none;min-width:0}.nav{grid-template-columns:auto minmax(0,1fr) auto}.nav button{min-width:0}.note{grid-template-columns:1fr;gap:15px}.stage.phone{grid-template-columns:1fr}.steps{gap:3px;margin:12px 0}.intro p{font-size:13px}.badge{font-size:11px}.cap{margin-bottom:5px}.reset{min-height:30px}h1{font-size:26px}.controls>div:last-child{width:100%}}
+
+/* Surrounding review controls never depend on the terminal palette. */
+[hidden]{display:none!important}
+.intro{margin:22px 0 18px}
+.intro p{max-width:70ch}
+.controls{padding:12px 0;gap:12px}
+#view button[aria-pressed=true]{background:var(--ink);color:white}
+.toolbar,.themes,.chooser,.scaler,.size-label,.cap button,.scale-line,.swatches,.presets{display:flex;align-items:center}
+.toolbar{border-block:1px solid var(--line);margin:0 0 20px;gap:12px;padding:12px 0;justify-content:space-between;flex-wrap:wrap}
+.themes,.presets{gap:7px;flex-wrap:wrap}
+.toolbar .legend{margin:0 6px 0 0}
+.themes button,.presets button,.cap button,.chooser{gap:8px;display:inline-flex;align-items:center;font-weight:600;line-height:1.4;font-size:13px;border:1px solid #c8d3d0;background:#fff;padding:6px 10px;border-radius:8px;min-height:36px}
+.themes button[aria-pressed=true],.presets button[aria-pressed=true],.cap button[aria-pressed=true]{border-color:#075a4d;box-shadow:inset 0 0 0 1px #075a4d;background:#e6f4ea;color:#075a4d}
+.themes button:hover,.cap button:hover,.presets button:hover{background:#e5ebe8}
+.swatches{border-radius:5px;overflow:hidden;border:1px solid #182a3317}
+.swatches i{width:9px;height:18px;background:var(--dark)}
+.swatches i:nth-child(2){background:var(--mint)}
+.swatches i:last-child{background:var(--yellow)}
+#explain{font-size:14px;color:var(--muted)}
+.scaler{gap:16px;flex-wrap:wrap;width:100%;padding-top:12px;border-top:1px solid var(--line)}
+.scale-line{gap:10px;flex:1;min-width:220px}
+.scale-line input{width:100%;min-width:0}
+input{accent-color:var(--accent)}
+.scale-line span{font-size:13px;font-weight:600}
+.scale-line output{font:600 14px var(--mono);min-width:3ch}
+.chooser{cursor:pointer}
+#result{font:600 13px var(--mono);color:var(--accent)}
+.stage{gap:24px 18px}
+.stage.combo{grid-template-columns:1.85fr 1fr 1fr}
+.slot .cap{height:30px;font-size:12px;margin:0 0 9px;gap:5px}
+.slot .cap strong{font-size:15px;letter-spacing:-.25px}
+.slot .cap span{white-space:nowrap}
+.slot .cap button{gap:6px;padding:4px 10px;min-height:32px}
+.subtext{margin:12px 0 0;line-height:1.45;color:#526972;font-size:14px;max-width:54ch}
+.slot{--chrome:color-mix(in srgb,var(--dark),var(--fg) 8%);--rule:color-mix(in srgb,var(--dark),var(--dim) 28%);--tint:color-mix(in srgb,var(--dark),var(--mint) 12%)}
+.lights i:first-child{background:var(--mint)}
+.plain .lights i:first-child{background:var(--dim)}
+.plain .viewport .warn{color:var(--fg);font-weight:bold}
+.plain .terminal-top{background:var(--dark);border-bottom:1px solid var(--rule)}
+.plain .terminal{border-radius:6px}
+.slot .viewport{scrollbar-color:var(--dim) var(--chrome)}
+.slot .terminal button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.slot:not(.plain) .opt.active:focus-visible{outline-color:var(--dark)}
+.slot .where{overflow-wrap:anywhere}
+.slot .content{scroll-padding:4px}
+.slot .value{white-space:nowrap}
+.slot .question{overflow-wrap:anywhere}
+.slot .body{min-width:0}
+.slot .hint.warn:before{content:'! ';font-weight:bold}
+.gallery .cap{height:38px}
+.gallery .slot{max-width:720px}
+.gallery .viewport{height:26em}
+.gallery .rail button{padding-block:.16em}
+.gallery .viewport .content{padding:.35em 0;gap:.2em}
+.gallery .viewport .opts{margin:.28em 0}
+.gallery .viewport .opt{padding-block:.2em;min-height:1.65em}
+@media(min-width:1051px) and (max-width:1260px){.combo .compact .cap{font-size:10px}.combo .compact .cap strong{font-size:13px}}
+@media(max-width:1050px){.stage.combo{grid-template-columns:repeat(2,minmax(0,1fr))}.combo .slot:nth-child(3n+1){grid-column:1/-1}.stage.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery .viewport{height:32em}}
+@media(max-width:800px){.stage.combo,.stage.gallery{grid-template-columns:1fr}.stage{gap:16px}.controls>div:last-child{width:100%}.toolbar{margin-bottom:12px}.toolbar .legend{display:none}.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}.themes button{padding:5px;gap:5px;font-size:12px;justify-content:center}.swatches i{width:7px}.intro{margin:14px 0}.intro .reset{display:none}.intro p,.subtext{font-size:13px}.slot .cap{margin-bottom:6px}.scale-line{min-width:100%}.scaler{gap:7px}.presets{gap:4px}.presets button{font-size:12px;padding:5px 8px;min-height:32px}.subtext{margin-top:7px}.nav select{width:100%;min-width:0}.controls{gap:8px}.group{max-width:100%}.group button{font-size:13px}.gallery .viewport{height:32em}.gallery .slot{max-width:620px}}
+@media(max-width:520px){.gallery .viewport{height:34em}.controls>div:first-child{width:100%}#view button{flex:1}.slot .cap strong{font-size:14px}.slot .cap span{font-size:11px}}
+@media(max-width:380px){.group button{padding-inline:7px}.themes button{font-size:11px}.swatches i{width:5px}.slot .cap span{font-size:10px}}
+
 </style>
 </head>
 <body>
 <header><div><div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#075a4d" d="M16 1 30 6v11q0 11-14 18Q2 28 2 17V6Z"/><path d="m8 11 6 6-6 6m9 0h7" fill="none" stroke="#a2ffdd" stroke-width="3"/></svg>Sentinel</div><span class="divider"></span><span class="lab">Interface review</span><span class="badge"><i></i>Simulation only</span></div></header>
 <main>
-<div class="intro row"><div><div class="eyebrow">RC.2 &nbsp; / &nbsp; UI redesign</div><h1>Guided setup storyboard</h1><p>Try a choice in either terminal. Both previews follow the same session.</p></div><button class="reset" id="restart">↺ &nbsp; Start at home</button></div>
+<div class="intro row"><div><div class="eyebrow">RC.2 &nbsp; / &nbsp; UI redesign</div><h1>One setup, different terminals</h1><p id="subtitle"></p></div><button class="reset" id="restart">↺ &nbsp; Start at home</button></div>
 <div class="controls">
-<div><span class="legend">Layout</span><div class="group" id="layout" aria-label="Layout"></div></div>
+<div><span class="legend">Preview</span><div class="group" id="view" aria-label="Preview"></div></div>
 <div><span class="legend">Language</span><div class="group" id="lang" aria-label="Languages"></div></div>
-<label><span class="legend">Terminal</span><select id="size" aria-label="Terminal dimensions"><option>36 × 14</option><option>60 × 20</option><option selected>80 × 24</option><option>120 × 32</option></select></label>
 <div><span class="legend">Scene</span><div class="nav"><button id="prev">← Back</button><select id="scene" aria-label="Jump to scene"></select><button class="go" id="next">Next →</button></div></div>
+</div>
+<div class="toolbar">
+<div class="themes" id="themes" aria-label="Palettes"></div>
+<span id="explain">Select a row in any preview to update them all.</span>
+<div id="scaler" class="scaler" hidden>
+<div class="presets" id="presets" aria-label="Terminal sizes"></div>
+<label class="scale-line"><span>Columns</span><input id="cols" type="range" min="36" max="120" value="80"><output for="cols" id="width"></output></label>
+<label class="scale-line"><span>Rows</span><input id="rows" type="range" min="14" max="36" value="24"><output for="rows" id="height"></output></label>
+<label class="chooser"><input id="limited" type="checkbox">Limited terminal</label>
+<output id="result" aria-live="polite"></output>
+</div>
 </div>
 <div class="stage" id="stage"></div>
 <div class="steps" id="steps" aria-label="Scenes"></div>
 <div class="note"><div><h2 id="story"></h2><p id="description"></p></div><div><h2 id="caption"></h2><p id="idea"></p></div></div>
-<footer class="row"><span>Fictional host · No commands, credentials, or network requests · Changes stay in this tab.</span><button id="reset">Reset example</button></footer>
+<footer class="row"><span>Fictional host · No commands, credentials, or network requests · Changes stay in this tab.</span><div><button id="home">Start at home</button> · <button id="reset">Reset example</button></div></footer>
 </main>
 <script>
 'use strict';
@@ -176,8 +243,36 @@ const frames=[
 [0,'Choose a task|انتخاب کار','Where do you want to go?|کدام بخش را می‌خواهید؟','Choose a section to inspect.|برای بررسی یک بخش را انتخاب کنید.',
 sections.slice(1),'A single-task shortcut into the same screens. Use Back to return here.']
 ];
+const views=['Adaptive','Resize','Palettes'];
+const summaries=[
+  'One selection across three layouts. Try the sliders in Resize.',
+  'Drag either slider. Navigator needs 80 columns and 24 rows. Limited terminal always uses Plain.',
+  'Compare the same Navigator screen in six palettes. Pick one to try on a phone or a wide terminal.'
+];
 const layouts=['Focus','Navigator','Plain'];
-const details=['One question at a time with a fixed footer. Best for narrow SSH sessions and users following setup in order.','Jump between chapters on wide screens. Below 80 columns, keep the same choices and collapse the rail into the section title.','Numbered rows and a text cursor work without color. Keep the same warnings, ordering and keyboard controls.'];
+const details=[
+  'Below 80 columns or 24 rows, the chapter list folds into a heading.',
+  'At 80 × 24 and above, the chapter list stays visible. Jump to any section.',
+  'On limited terminals, the cursor and underline mark your choice without color.'
+];
+// Colors are local to the preview. The selected row uses the background as ink.
+const palettes=[
+  ['Emerald', '#101c26','#e4edf4','#acc1cb','#65e8c0','#f6cb75'],
+  ['Glacier', '#0b1930','#eef6ff','#adc3de','#6dccff','#ffbf6b'],
+  ['Iris',    '#1c1832','#f6efff','#c4bcdc','#bba2ff','#ffcf80'],
+  ['Saffron', '#211d19','#fff6e8','#d0bfa9','#ffc25b','#ff9d87'],
+  ['Rose',    '#291a26','#fff0f8','#d9b8cb','#ff98b3','#ffda7e'],
+  ['Paper',   '#faf8f1','#172636','#435365','#1853a0','#903412']
+];
+const monochrome=['Plain','#101316','#ffffff','#d0d5da','#ffffff','#ffffff'];
+const presets=[[36,14],[60,20],[80,24],[120,32]];
+function colors([,bg,fg,dim,accent,warn]){
+  return `--dark:${bg};--fg:${fg};--dim:${dim};--mint:${accent};--yellow:${warn}`;
+}
+const swatch=p=>`<span class="swatches" style="${colors(p)}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const chooseLayout=(cols,rows,limited)=>limited?2:cols>=80&&rows>=24?1:0;
+const languages=()=>lang===2?[false,true]:[lang===1];
+let view=0, palette=1, lang=0;
 const samples={
   1:[
     null,
@@ -191,7 +286,7 @@ const samples={
   ]
 };
 let sample=null;
-let scene=7, mode=1, lang=2, historyStack=[], picked=frames.map(()=>0);
+let scene=7, historyStack=[], picked=frames.map(()=>0);
 const pad=n=>String(n).padStart(2,'0');
 const translate=(s,fa)=>s.split('|')[+fa] || s.split('|')[0];
 const segment=i=>i===7?17:frames.findIndex(f=>f[0]===i);
@@ -203,26 +298,33 @@ const plan=()=>['Continue to review|ادامه برای تأیید',...requests(
 const choices=()=>sample?['Back|بازگشت']:scene===13?plan():frames[scene][4];
 const idText=i=>pad(i+1)+' · '+translate(frames[i][1],false);
 function group(id,items,active){
-  by(id).innerHTML=items.map((s,i)=>`<button data-${id}="${i}" aria-pressed="${i===active}">${id==='layout'?'<span>'+ 'ABC'[i] +'</span>':''}${s}</button>`).join('');
+  by(id).innerHTML=items.map((s,i)=>`<button data-${id}="${i}" aria-pressed="${i===active}">${s}</button>`).join('');
 }
-function terminal(fa,cols,rows){
+function terminal(fa,cols,rows,mode,theme=palette){
   const t=s=>translate(s,fa);
   let [chapter,title,question,hint,,,extra]=frames[scene];
   if(sample)[question,hint]=sample;
-  const rail=mode===1&&cols>=80;
-  const compact=cols===36;
+  const rail=mode===1;
+  const compact=cols<48||rows<18;
+  const p=mode===2?monochrome:palettes[theme];
+  const language=fa?'FA':'EN';
+  const heading=view===2
+    ?`<button data-use="${theme}" aria-label="Try ${p[0]} in Resize">${swatch(p)}${p[0]} ↗</button>`
+    :`<strong>${layouts[mode]}</strong>`;
+  const meta=view===2?p[4].toUpperCase()+' · '+language:
+    `${cols} × ${rows} · ${language}`;
   const options=choices().map((entry,i)=>{
     const [label,value]=entry.split('~');
-    const on=sample||i===picked[scene];
+    const on=!!sample||i===picked[scene];
     return `<button class="opt ${on?'active':''}" aria-pressed="${on}" data-pick="${i}"><bdi class="pointer">${on?(fa?'&lt;':'&gt;'):''}</bdi><bdi>${pad(i+1)}</bdi><span>${t(label)}</span>${value?'<bdi class="value">'+value+'</bdi>':''}</button>`;
   }).join('');
   const text=scene===13?(requests().length?requests().length+t(' items to review| مورد برای بررسی'):t('No changes requested.|تغییری درخواست نشده است.')):t(hint);
   const nav=(key,label,action)=>`<button data-action="${action}"><bdi>${key}</bdi>${t(label)}</button>`;
-  return `<div class="slot ${compact?'compact':''} ${mode===2?'plain':''}" style="--max:${cols*10.6}px;--cols:${cols};--rows:${rows}">
-    <div class="cap"><strong class="${fa?'fa':''}">${t('English|فارسی')}</strong><span>${cols} × ${rows} &nbsp; · &nbsp; ${fa?'RTL':'LTR'}</span></div>
+  return `<div class="slot ${compact?'compact':''} ${mode===2?'plain':''}" style="${colors(p)};--max:${cols*10.6}px;--cols:${cols};--rows:${rows}">
+    <div class="cap">${heading}<span>${meta}</span></div>
     <div class="terminal"><div class="terminal-top"><span class="lights"><i></i><i></i><i></i></span>demo-01 · Ubuntu 24.04</div>
     <div class="viewport" dir="${fa?'rtl':'ltr'}" lang="${fa?'fa':'en'}">
-    <div class="top"><bdi>SENTINEL</bdi><small>${t(scene===0?'Home|خانه':scene>=15?'Examples|نمونه‌ها':scene===18?'Tasks|کارها':'Guided setup|راه‌اندازی گام‌به‌گام')}</small><bdi>${pad(scene+1)} / ${frames.length}</bdi></div>
+    <div class="top"><bdi>SENTINEL</bdi><small>${t(scene===0?'Home|خانه':scene===18?'Tasks|کارها':scene>=15?'Examples|نمونه‌ها':'Guided setup|راه‌اندازی گام‌به‌گام')}</small><bdi>${pad(scene+1)} / ${frames.length}</bdi></div>
     <div class="track"><i style="width:${100*(scene+1)/frames.length}%"></i></div>
     <div class="body">${rail?'<div class="rail">'+sections.map((s,i)=>`<button data-jump="${segment(i)}" class="${i===chapter?'active':''}"><bdi>${pad(i+1)}</bdi> ${t(s)}</button>`).join('')+'</div>':''}
     <div class="content">
@@ -233,26 +335,56 @@ function terminal(fa,cols,rows){
     ${extra?'<div class="hint extra">'+t(extra)+'</div>':''}
     </div></div>
     <div class="bottom">${nav('Esc',scene?'Back|بازگشت':'Home|خانه','back')}${scene>=2&&scene<=12?nav('S','Skip|رد شو','skip'):nav('↑↓','Move|حرکت','move')}${nav('Enter','Select|انتخاب','select')}</div>
-    </div></div></div>`;
+    </div></div>${view===0?`<p class="subtext">${details[mode]}</p>`:''}</div>`;
 }
 function paint(){
-  const [cols,rows]=by('size').value.split(' × ').map(Number);
-  group('layout',layouts,mode);
+  const cols=+by('cols').value,rows=+by('rows').value;
+  const auto=chooseLayout(cols,rows,by('limited').checked);
+  group('view',views,view);
   group('lang',['English','فارسی','Both'],lang);
-  by('stage').className='stage'+(lang===2?'':' single')+(cols===36?' phone':'');
-  by('stage').innerHTML=(lang!==1?terminal(false,cols,rows):'')+(lang!==0?terminal(true,cols,rows):'');
+  by('subtitle').textContent=summaries[view];
+  by('themes').innerHTML='<span class="legend">Palette</span>'+palettes.map((p,i)=>
+    `<button data-theme="${i}" aria-pressed="${i===palette}">${swatch(p)}${p[0]}</button>`).join('');
+  by('explain').textContent=[
+    'Select a row in any preview to update them all.',
+    auto===2?'Plain ignores color preferences.':'Your selections follow the terminal size.',
+    'Use a palette to open it in Resize.'
+  ][view];
+  by('scaler').hidden=view!==1;
+  by('presets').innerHTML=presets.map(([w,h],i)=>
+    `<button data-size="${i}" aria-pressed="${w===cols&&h===rows}">${w} × ${h}</button>`).join('');
+  by('width').value=cols;
+  by('height').value=rows;
+  by('result').value=layouts[auto];
+  const stage=by('stage');
+  stage.className='stage '+['combo',lang===2?(cols<48?'phone':''):'single','gallery'][view];
+  const render=fa=>{
+    if(view===0)return terminal(fa,80,24,1)+terminal(fa,36,14,0)+terminal(fa,36,14,2);
+    if(view===1)return terminal(fa,cols,rows,auto);
+    return palettes.map((_,i)=>terminal(fa,80,24,1,i)).join('');
+  };
+  stage.innerHTML=languages().map(render).join('');
   by('scene').selectedIndex=scene;
   by('prev').disabled=scene===0;
   by('next').disabled=scene===frames.length-1;
   by('story').textContent=idText(scene);
   by('description').textContent=frames[scene][5];
-  by('caption').textContent='ABC'[mode]+' · '+layouts[mode];
-  by('idea').textContent=details[mode];
+  by('caption').textContent=['Adaptive · One shared session',layouts[auto]+' · '+cols+' × '+rows,'Palette · '+palettes[palette][0]][view];
+  by('idea').textContent=[
+    'Terminal dimensions control the layout. Language controls direction. A limited terminal can use Plain at any size.',
+    details[auto],
+    'Try SSH access to compare warning text. The cursor and row number remain visible with every theme.'
+  ][view];
   by('steps').innerHTML=frames.map((_,i)=>`<button data-jump="${i}" class="${i===scene?'current':i<scene?'passed':''}" aria-label="${idText(i)}" title="${idText(i)}"><i></i></button>`).join('');
   document.querySelectorAll('.content').forEach(box=>{
     const row=box.querySelector('.active');
     if(row.offsetTop+row.offsetHeight>box.offsetTop+box.clientHeight)box.scrollTop=row.offsetTop-box.offsetTop-box.clientHeight+row.offsetHeight;
   });
+}
+function sizeTo(w,h){
+  by('cols').value=w;
+  by('rows').value=h;
+  paint();
 }
 function go(i,remember=true){
   if(i<0||i>=frames.length)return;
@@ -287,10 +419,10 @@ function action(a){
 }
 by('scene').innerHTML=frames.map((_,i)=>'<option>'+idText(i)+'</option>').join('');
 by('scene').onchange=e=>go(e.target.selectedIndex);
-by('size').onchange=paint;
+by('cols').oninput=by('rows').oninput=by('limited').onchange=paint;
 by('next').onclick=()=>go(scene+1);
 by('prev').onclick=()=>go(scene-1);
-by('restart').onclick=()=>{historyStack=[];go(0,false)};
+by('home').onclick=by('restart').onclick=()=>{historyStack=[];go(0,false)};
 by('reset').onclick=()=>{historyStack=[];picked.fill(0);go(7,false)};
 document.addEventListener('click',e=>{
   const button=e.target.closest('button');
@@ -299,11 +431,18 @@ document.addEventListener('click',e=>{
   if('pick' in d)pick(+d.pick);
   if('action' in d)action(d.action);
   if('jump' in d)go(+d.jump);
-  if('layout' in d){mode=+d.layout;paint()}
+  if('view' in d){view=+d.view;paint()}
+  if('size' in d)sizeTo(...presets[+d.size]);
+  if('theme' in d||'use' in d){
+    palette=Number(d.theme??d.use);
+    if(view===2){view=1;by('limited').checked=false}
+    paint();
+    if('use' in d)by('scaler').scrollIntoView({block:'start'});
+  }
   if('lang' in d){lang=+d.lang;paint()}
 });
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select'))return;
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input'))return;
   const key=e.key;
   const count=choices().length;
   if(['ArrowDown','j'].includes(key))action('move');
@@ -315,8 +454,7 @@ document.addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
-if(innerWidth<680)by('size').selectedIndex=0;
-paint();
+if(innerWidth<680)sizeTo(36,14);else paint();
 </script>
 </body>
 </html>

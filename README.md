@@ -12,7 +12,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 **Swappiness correction in 1.0.0-rc.1.1.** The signed RC.1 download below predates a guard against replacing locally edited settings. Use it for read-only tests only. See [the corrected behavior and older files](docs/swap.md#existing-swappiness-files). The correction is a development build. Keep stable publication on hold.
 
-**Next candidate · [UI redesign](docs/ui-redesign.md)** — Compare [three layouts](docs/ui-layouts.png) or download the [offline storyboard](docs/ui-storyboard.html) and open it in a browser. The current guided wizard still asks about APT, optional tools and timezone. The expanded walkthrough is a proposal. Final review is paused while we choose the interface.
+**Next candidate · [UI redesign](docs/ui-redesign.md)** — Compare [adaptive layouts](docs/ui-layouts.png) and [six palettes](docs/ui-palettes.png), or download the [offline storyboard](docs/ui-storyboard.html) and try resizing a terminal in your browser. The current guided wizard still asks about APT, optional tools and timezone. The expanded walkthrough is a proposal. Final review is paused while we choose the interface.
 
 ## Test your server
 
