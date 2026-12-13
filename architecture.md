@@ -187,6 +187,10 @@ These are development targets. Record the change, primary sources, tests, recove
 
 Use local processing by default. Document external contacts and obtain consent before optional downloads or diagnostics. Keep telemetry off. Preserve attribution for contributors, translators and upstream projects.
 
+## Proposed feature: Sentinel Pulse
+
+[Sentinel Pulse design](docs/pulse.md) proposes opt-in cached login reports, host-specific security advisories and weekly maintenance statistics for the v0.7.0 audit and logging milestone. This is a proposal pending review, not an implemented capability or a completed milestone. Keep outbound notifications and other optional integrations outside the initial scope.
+
 ## Test and review policy
 
 Run Bash syntax checks, ShellCheck and regression tests on source modules and the generated script. Exercise malformed configuration, interrupted execution, low disk space, missing dependencies and repeat runs. Test changes to SSH, networking, swap and boot persistence on disposable virtual machines with console access.
