@@ -2,7 +2,7 @@
 
 [Compatibility results](compatibility.md) · [Setup profiles](automation.md) · [Recovery](audit.md)
 
-For the review candidate, use the [download and verification procedure](release-draft.md) before running code. The baseline below is the historical comparison used by the upgrade test.
+For the review candidate, use the [download and verification procedure](release-draft.md) before running code. The quick check below pins the same script by digest.
 
 ## On an existing server
 
@@ -14,15 +14,15 @@ Use a regular account. This example downloads the tested script to a new private
   work=$(mktemp -d)
   cd "$work"
   printf 'Private test directory: %s\n' "$work"
-  curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/61365c3923723a3e65e3af79523779a36c2a1db0/dist/sentinel.sh -o sentinel.sh
-  echo 'c23707545c24afe997fa7604f48be08e33212d277763b5d1d5550254dee4d615  sentinel.sh' | sha256sum -c -
+  curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/3275e398ac2c191073232221c837df9d4e916b22/dist/sentinel.sh -o sentinel.sh
+  echo '28d57ac33b48a9170b7f55553d9978194144025c64d1c4cd4849e8e3674fe832  sentinel.sh' | sha256sum -c -
   bash sentinel.sh --self-test
   bash sentinel.sh --config-example > sentinel.ini
   bash sentinel.sh --config sentinel.ini --dry-run
 )
 ```
 
-Look for `sentinel.sh: OK`, `PASS Local preflight complete. No changes applied.` and `No changes needed.` The recipe leaves the two files in the printed directory. A checksum mismatch stops execution. This candidate is unsigned. The digest checks the bytes against the value published here. Trust in that value still depends on the source of this guide.
+Look for `sentinel.sh: OK`, `PASS Local preflight complete. No changes applied.` and `No changes needed.` The recipe leaves the two files in the printed directory. A checksum mismatch stops execution. The command above checks only the digest. Verify the signed build provenance before installation. The digest checks the bytes against the value published here. Trust in that value still depends on the source of this guide.
 
 If the preflight fails, check the platform and any missing commands it names. A passing result means the basic tools, resource readings and keep-everything setup plan worked. Read any `NOTE` lines separately. Package downloads, remote access and recovery require separate tests.
 

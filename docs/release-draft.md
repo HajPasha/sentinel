@@ -18,19 +18,20 @@ Sentinel guides Ubuntu and Debian administrators through one reviewed change at 
 | --- | --- |
 | Version | `1.0.0-rc.1` |
 | SHA-256 of `sentinel.sh` | `28d57ac33b48a9170b7f55553d9978194144025c64d1c4cd4849e8e3674fe832` |
-| Source | Accepted push to `HajPasha/sentinel` on `refs/heads/main`. Record the exact SHA and run in the evidence log after the first successful rehearsal. |
+| Source | [`3275e398ac2c191073232221c837df9d4e916b22`](https://github.com/HajPasha/sentinel/commit/3275e398ac2c191073232221c837df9d4e916b22) · [main run 49085641816](https://github.com/HajPasha/sentinel/actions/runs/49085641816) · [draft artifact](https://github.com/HajPasha/sentinel/actions/runs/49085641816/artifacts/16664711290) |
 | Signing workflow | `HajPasha/sentinel/.github/workflows/test.yml` |
+| Public evidence | [Attestation](https://github.com/HajPasha/sentinel/attestations/80508909) · [Verification job](https://github.com/HajPasha/sentinel/actions/runs/49085641816/job/150992083208) |
 | Assets in the rehearsal | `sentinel.sh`, `SHA256SUMS` and `sentinel.sh.sigstore.json` |
 | Stable revision, digest and approval | Pending a separate review of the final versioned bytes |
 
-Use a current [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) with read access to public Actions artifacts. Match the successful **push** run to the commit in the [evidence log](evidence.md). Enter the run number and full commit SHA from that record. Treat an absent run, missing bundle, expired artifact or verification failure as a stop condition.
+Use a current [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) with read access to public Actions artifacts. Match the successful **push** run to the commit in the [evidence log](evidence.md). The commands pin that exact run and commit. Treat an absent run, missing bundle, expired artifact or verification failure as a stop condition.
 
 ~~~bash
 (
   set -eu
   repo=HajPasha/sentinel
-  read -rp 'Accepted main run number: ' run
-  read -rp 'Reviewed 40-character commit SHA: ' sha
+  run=49085641816
+  sha=3275e398ac2c191073232221c837df9d4e916b22
   [[ $run =~ ^[0-9]+$ && $sha =~ ^[a-f0-9]{40}$ ]]
   dir=$(mktemp -d)
   cd "$dir"

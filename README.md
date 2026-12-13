@@ -14,7 +14,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 For the new installer, see [candidate verification and private installation](docs/release-draft.md). Check the linked run and read the [known limitations](docs/release-review.md) first. No stable release has been approved.
 
-As a regular user, download the pinned v0.9.0 baseline to a new directory and check its SHA-256 before running the local self-test. This candidate is unsigned. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
+As a regular user, download the pinned 1.0.0-rc.1 script to a new directory and check its SHA-256 before running the local self-test. This quick check covers the digest. Use the draft instructions above to verify the signer and source before installation. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
 
 ```bash
 (
@@ -22,8 +22,8 @@ As a regular user, download the pinned v0.9.0 baseline to a new directory and ch
   work=$(mktemp -d)
   cd "$work"
   printf 'Private test directory: %s\n' "$work"
-  curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/61365c3923723a3e65e3af79523779a36c2a1db0/dist/sentinel.sh -o sentinel.sh
-  echo 'c23707545c24afe997fa7604f48be08e33212d277763b5d1d5550254dee4d615  sentinel.sh' | sha256sum -c -
+  curl -fsSL https://raw.githubusercontent.com/HajPasha/sentinel/3275e398ac2c191073232221c837df9d4e916b22/dist/sentinel.sh -o sentinel.sh
+  echo '28d57ac33b48a9170b7f55553d9978194144025c64d1c4cd4849e8e3674fe832  sentinel.sh' | sha256sum -c -
   bash sentinel.sh --self-test
 )
 ```
@@ -42,7 +42,7 @@ An installed package does not establish that its service is active. The checks d
 
 ## Development features
 
-The pinned v0.9.0 sample above predates these features. To test the development version, use a reviewed checkout, verify the [build](#development) and run the generated script from `dist/`.
+The candidate includes these features. To test a newer change, review the checkout, verify the [build](#development) and run the generated script from `dist/`.
 
 - **Profiles** (item 14, `--profiles`) can save and compare portable setup choices. See [the profile guide](docs/automation.md#portable-profiles-in-development-builds-from-013).
 - **Modules** are registered at build time. List them with `--modules`. Try `--module pulse` or [build a sample contribution](docs/modules.md).
