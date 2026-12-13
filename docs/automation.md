@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Example INI](../config/example.ini) · [Recovery](audit.md)
 
-Profiles cover APT, tool groups and timezone. The [expanded wizard](saffron.md) also has DNS, mirrors, individual package picks and swap. Those choices stay outside saved profiles. Preview every profile on each target before applying.
+Profiles cover APT, tool groups, timezone and optional interactive swappiness. The [expanded wizard](saffron.md) also has DNS, mirrors, individual package picks and swap allocation. Those choices stay outside saved profiles. Preview every profile on each target before applying.
 
 ## Preview without making changes
 
@@ -86,7 +86,7 @@ The local suite compares all 15 APT and package group combinations across the wi
 
 ## Portable profiles in development builds from 0.13
 
-Use **Profiles** (item 14, or `--profiles`) to save choices, compare a file with local state or review and apply it. Choose the APT action, tool group, timezone and optionally swappiness. An explicit timezone or `keep` is portable. The interactive tzdata selector must be resolved to a concrete choice before export.
+Use **Profiles** (`--profiles`) to save choices, compare a file with local state or review and apply it. Choose the APT action, tool group, timezone and optionally swappiness. An explicit timezone or `keep` is portable. The interactive tzdata selector must be resolved to a concrete choice before export.
 
 Convert a legacy file in a trusted directory and inspect it on another server.
 

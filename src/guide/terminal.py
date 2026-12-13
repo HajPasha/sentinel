@@ -76,6 +76,7 @@ class Terminal:
         self.size = None
         self.step = 0
         self.steps = []
+        self.resume = None
 
     def key(self):
         while not select.select([self.stream], [], [], .2)[0]:
@@ -148,6 +149,12 @@ class Terminal:
 
     def choose(self, title, opts, info='', index=0):
         # Wrap facts separately. Page through long reviews before exposing consent.
+        # A language change recomputes labels from source data. Restore a
+        # highlight only when reopening the same question and action list.
+        identity = (self.step, title, len(opts))
+        if self.resume and self.resume[0] == identity:
+            index = self.resume[1]
+        self.resume = None
         start, top = 0, 0
         while True:
             w, h = self.dimensions()
@@ -170,8 +177,9 @@ class Terminal:
                     start = max(0, start-per)
                 if k in ('resize', 'p', 'r', 'l'):
                     self.mode(k)
-                    if k == 'l':
-                        raise Redraw(index)
+                    if k == 'l' or self.step == 1:
+                        self.resume = (identity, index)
+                        raise Redraw
                     start = 0
                 continue
             shown = lines[start:]
@@ -203,12 +211,12 @@ class Terminal:
                 index = int(key)-1
             elif key == 'b':
                 start = max(0, start-per)
-            elif key in ('p','r','resize'):
+            elif key in ('p','r','resize','l'):
                 self.mode(key)
+                if key == 'l' or self.step == 1:
+                    self.resume = (identity, index)
+                    raise Redraw
                 start = 0
-            elif key == 'l':
-                self.mode(key)
-                raise Redraw(index)
 
     def input(self, title, limit=120):
         value = ''

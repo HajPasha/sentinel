@@ -64,6 +64,37 @@ with pexpect.spawn('bash',[app],env=env,encoding='utf-8',dimensions=(24,80)) as 
     term.expect(pexpect.EOF)
 assert term.exitstatus == 0
 
+# A display change must never convert a pending decline back to the default.
+with pexpect.spawn('bash',[app, '--lang', 'en', '--setup', '--dry-run'], env=env,
+                   encoding='utf-8', dimensions=(24,80), timeout=10) as term:
+    for _ in range(20):
+        term.expect_exact('\033[0m')
+        if '05/08' in term.before:
+            break
+        term.send('\r')
+    assert '> 01 Yes (recommended)' in term.before
+    term.send('j')
+    term.expect_exact('> 02 No, skip')
+    term.send('L')
+    term.expect_exact('> 02 خیر، رد شو')
+    term.setwinsize(14,36)
+    term.expect_exact('> 02 خیر، رد شو')
+    term.send('l')
+    term.expect_exact('> 02 No, skip')
+    term.send('\r')
+    term.expect_exact('06/08')
+    term.send('\r')
+    term.expect_exact('07/08')
+    for _ in range(10):
+        term.send('\r')
+        term.expect_exact('\033[0m')
+        if 'APT: keep' in term.before:
+            break
+    assert 'APT: keep' in term.before
+    term.send('q')
+    term.expect(pexpect.EOF)
+assert term.exitstatus == 0
+
 # Validate the actual serialized record and end-to-end decisions with fake
 # terminals. Only the reviewed workflow can ever emit an apply record.
 host = types.SimpleNamespace(os='Ubuntu',arch='amd64',virt='KVM',cpu=2,zone='UTC',

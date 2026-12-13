@@ -214,6 +214,7 @@ def summary(plan, host):
         lines.append(T('Security sources stay unchanged.'))
     refresh = plan.packages or plan.mirror != 'keep'
     apt = 'upgrade' if plan.apt == 'upgrade' else ('refresh' if refresh else 'keep')
+    show('Updates', T('Yes (recommended)') if plan.apt == 'upgrade' else T('No, skip'))
     lines.append('APT: '+apt)
     if apt != 'keep':
         lines.append(T('Refresh package indexes'))
@@ -247,11 +248,14 @@ def wizard(ui, host):
             if step == 1:
                 cols, rows = os.get_terminal_size(ui.stream.fileno())
                 layout = 'Plain' if ui.plain else ('Navigator' if cols >= 80 and rows >= 24 else 'Focus')
+                manager = 'systemd-resolved' if host.resolved else '/etc/resolv.conf'
+                direction = 'RTL' if language == 'fa' else 'LTR'
                 info = (f'{host.os} · {host.arch}\n{host.virt} · {host.cpu} CPU · {host.zone}\n'
                         f'RAM {host.ram} MiB · Swap {host.swap} MiB\n'
                         f'{host.fs} · {host.free} MiB '+T('free')+'\n'
                         f'{cols}×{rows} · {layout} · '+os.getenv('TERM','')+'\n'
-                        f'UTF-8 · {language} · آزمایش /swapfile\n'+T('L language · R RTL · P plain'))
+                        f'DNS · {manager}\n'
+                        f'UTF-8 · {language} {direction} · آزمایش /swapfile\n'+T('L language · R RTL · P plain'))
                 choice = ui.choose('System and display', ['Continue'], info)
             elif step == 2:
                 zones = ['keep', 'Asia/Tehran', 'select', 'UTC']

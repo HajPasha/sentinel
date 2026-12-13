@@ -31,7 +31,7 @@ At 80 × 24 and above Navigator shows the step list. Smaller terminals use Focus
 7. **Swap** opens on detected swap. Keep existing external swap, including `/swapfile`. Only Sentinel-managed files offer resizing. With no active swap, eligible systemd hosts can create a managed file on ext4 or XFS, leaving 1 GiB free. Review swappiness separately for active swap. Verify `swapon --show` and `sysctl vm.swappiness`. See the [swap procedure and recovery limits](swap.md).
 8. **Review** allows editing decisions. A preview ends here. A live plan with changes defaults to **Cancel**. Only **Confirm changes** followed by typing `YES` sends the plan to Bash. The workers recheck inputs. DNS and mirror changes run first, followed by packages and timezone, then swap or swappiness. A failure stops subsequent work. Earlier transactions may remain applied. See [recovery scope](audit.md) and check `/var/backups/sentinel/`. APT operations have no automatic undo.
 
-Troubleshooting contains diagnostics and speed tests. SSH, firewall and protection actions are absent from this flow and the home menu. The explicit maintenance commands remain available. [INI profiles](automation.md) still represent only package maintenance, tool groups and timezone.
+Troubleshooting contains diagnostics and speed tests. SSH, firewall and protection actions are absent from this flow and the home menu. The explicit maintenance commands remain available. [INI profiles](automation.md) still represent package maintenance, tool groups, timezone and optional interactive swappiness.
 
 ## How comparisons work
 
