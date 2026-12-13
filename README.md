@@ -4,13 +4,15 @@
 
 Sentinel is a Bash toolkit in development for people who administer Linux servers over SSH. It will walk you through each change, show what will happen before you approve it, and help you keep a working way back into your server.
 
-> **Development build** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
+> **[1.0.0-rc.1 review draft](docs/release-draft.md)** · [Platform results and limitations](docs/compatibility.md) · [Testing guide](docs/testing.md)
 >
 > The [revised roadmap](architecture.md#release-roadmap) tracks the work remaining before v1.0.0. See the [release checklist](docs/release-review.md) and [documentation standard](docs/evidence.md). Use disposable VMs for changes until you have tested your configuration and recovery path.
 
 [Operator’s guide and official references](docs/operations.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Repository safeguards](docs/repository-security.md)
 
 ## Test your server
+
+For the new installer, see [candidate verification and private installation](docs/release-draft.md). Check the linked run and read the [known limitations](docs/release-review.md) first. No stable release has been approved.
 
 As a regular user, download the pinned v0.9.0 baseline to a new directory and check its SHA-256 before running the local self-test. This candidate is unsigned. See [the testing guide](docs/testing.md#on-an-existing-server) for expected results and setup previews.
 
@@ -146,7 +148,7 @@ The maintenance tools show a review and default to **No** before configuration c
 
 Backups cover configuration, not swap contents, downloaded indexes or installed packages. Keep a working provider console and a snapshot before changing a remote host. Power loss and forced termination can interrupt recovery.
 
-## Future guided session
+## Example guided session
 
 Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a responsive package mirror, swap space and a separate administrator account.
 
@@ -155,15 +157,15 @@ Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a r
 3. **Choose your region.** Select a timezone with `dpkg-reconfigure tzdata`. Optionally compare package mirrors, including candidates for servers in Iran.
 4. **Review the plan.** See which files will change, which actions require network access, and which actions cannot be undone.
 5. **Apply and verify.** Back up affected settings, apply approved changes and check the result. For SSH changes, confirm access from a new session within five minutes or let Sentinel restore the previous access settings.
-6. **Keep the report.** Review completed, skipped and failed tasks. Choose whether to install the permanent `sentinel` command.
+6. **Keep the report.** Review completed, skipped and failed tasks. Use the [optional private install](docs/release-draft.md#optional-user-installation-and-rollback) to keep a local `sentinel` command.
 
-## Planned capabilities
+## Candidate scope
 
 | Area | Scope for the first stable release |
 | --- | --- |
 | Access | Administrator accounts, SSH key import by paste, local selection or GitHub username, optional TOTP and timed rollback |
 | Protection | Basic hardening, UFW, Fail2Ban, security updates, logging and Lynis review |
-| Regional settings | Timezone, clock synchronization, DNS tests and per-mirror availability and throughput measurements |
+| Regional settings | Timezone, clock synchronization check before OTP enrollment, DNS tests and per-mirror availability and throughput measurements |
 | Resources | Swap management, memory settings, standard BBR and queue selection where supported |
 | Diagnostics | Optional CPU, RAM, disk, bandwidth, latency and DNS tests with resource warnings |
 | Automation | Dry runs and unattended operation from a validated INI file |

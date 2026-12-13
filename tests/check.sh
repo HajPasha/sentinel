@@ -28,6 +28,7 @@ bash tests/setup.sh
 python3 tests/config.py
 python3 tests/profiles.py
 python3 tests/modules.py
+python3 tests/docs.py
 bash tests/ssh-policy.sh
 bash tests/validation.sh
 bash tests/protection.sh

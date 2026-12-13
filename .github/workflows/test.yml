@@ -13,14 +13,26 @@ permissions:
   contents: read
 jobs:
   check:
+    outputs:
+      candidate: ${{ steps.build.outputs.candidate }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - run: sudo apt-get update && sudo apt-get install -y shellcheck whiptail python3-pexpect
-      - run: PATH=/usr/bin:/bin bash tests/check.sh
+      - name: Reproduce, test and compare the committed build
+        id: build
+        run: |
+          PATH=/usr/bin:/bin bash tests/check.sh
+          git diff --exit-code -- dist/sentinel.sh dist/SHA256SUMS
+          if grep -Eq '^1\.0\.0-rc\.[1-9][0-9]*$' VERSION && git rev-parse --verify HEAD^ >/dev/null; then
+            if ! git diff --quiet HEAD^ HEAD -- dist/sentinel.sh; then
+              echo 'candidate=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
   ssh-recovery:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -60,6 +72,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check out the previously tested 0.9.0 installer
+        if: matrix.runner == 'ubuntu-24.04'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: HajPasha/sentinel
+          ref: 59e71b65b3ebc2a6a2b374e95a4d8a93a7cbfd23
+          path: previous
+      - name: Rehearse a private install, upgrade and rollback
+        if: matrix.runner == 'ubuntu-24.04'
+        run: bash tests/integration/upgrade.sh
       - name: Verify setup preview, real application and repeat run on a disposable VM
         run: bash tests/integration/setup.sh
 
@@ -107,3 +130,79 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: jq -e 'length == 7 and all(. == "success")' <<< "$RESULTS"
+
+  candidate:
+    needs: [acceptance, check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'HajPasha/sentinel' && needs.check.outputs.candidate == 'true' && needs.acceptance.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require exact candidate bytes from the accepted commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Ex '1\.0\.0-rc\.[1-9][0-9]*' VERSION
+          (cd dist && sha256sum --check SHA256SUMS)
+      - name: Attest the candidate script
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/sentinel.sh
+          create-storage-record: false
+      - name: Stage the verification bundle
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp -- "$BUNDLE" dist/sentinel.sh.sigstore.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sentinel-draft-${{ github.sha }}
+          path: |
+            dist/sentinel.sh
+            dist/SHA256SUMS
+            dist/sentinel.sh.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+
+  verify-candidate:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sentinel-draft-${{ github.sha }}
+          path: received
+      - name: Verify the downloaded script, reject a modified copy and exercise a private install
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: received
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          sha256sum sentinel.sh
+          verify() {
+            gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/test.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
+              --deny-self-hosted-runners --bundle sentinel.sh.sigstore.json
+          }
+          verify sentinel.sh
+          cp sentinel.sh changed
+          printf '\n# changed\n' >> changed
+          if verify changed; then echo 'Modified script accepted' >&2; exit 1; fi
+          echo 'Modified copy rejected'
+          unset GH_TOKEN
+          mkdir -m 700 bin
+          install -m 700 sentinel.sh bin/sentinel
+          bin/sentinel --self-test
+          bin/sentinel --config-example > default.ini
+          bin/sentinel --config default.ini --dry-run | grep -Fx 'No changes needed.'

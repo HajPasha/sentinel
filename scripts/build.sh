@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(<VERSION)
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]
 mkdir -p dist
 tmp=$(mktemp dist/.sentinel.XXXXXX)
 trap 'rm -f "$tmp"' EXIT

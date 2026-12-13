@@ -2,18 +2,27 @@
 
 [Roadmap](../architecture.md#release-roadmap) · [How to record evidence](evidence.md) · [Current compatibility results](compatibility.md)
 
-**Current decision — hold v1.0.0 for maintainer review.** The current baseline is [v0.9.0 on main at the time of review](https://github.com/HajPasha/sentinel/commit/59e71b65b3ebc2a6a2b374e95a4d8a93a7cbfd23). Its [14-job run](https://github.com/HajPasha/sentinel/actions/runs/49005997698) is historical evidence. Rerun checks on the proposed release commit.
+**Current decision — hold v1.0.0 for maintainer review.** See the [draft notes, candidate checksum and verification procedure](release-draft.md). Use the [review log](evidence.md#roadmap-review-log) for the revision and CI record. The earlier trials below refer to the exact builds named in that log.
+
+| Area | Evidence and remaining work |
+| --- | --- |
+| Repository | [Workflow and rules](repository-security.md) are versioned. Verify that GitHub actively requires the two checks and protects tags. |
+| Interface | [Renderer and translation tests](translation.md) check both layouts, cancellation, fallback, inert input and serialized helper messages. The older phone test covered the display preview. Review the expanded dialogs on real terminals before claiming full coverage. |
+| Profiles | [Portable choices](automation.md) are compared to an identical fixture across six runners. [Tests](../tests/profiles.py) exclude secrets and access policy and reject malformed schemas. |
+| Contributions | [Module registration](modules.md) and [fixture](../tests/modules.py) cover registration, unsupported inputs, cancellation, status and rollback. Every bundled module still requires code review. |
+| Recovery | [0.15 matrix](compatibility.md#0150-verification) and [fixture boundaries](testing.md#access-and-interruption-checks-for-015) document real guest, loopback and simulated failures. |
+| Candidate | Check the successful main revision and both provenance jobs before using the draft. The stable revision requires its own build and approval. |
 
 ## Requirements for a release draft
 
 Leave a box open while any required evidence is missing. For each completed item, add links to the implementation, operating guide, reviewed sources and test results. A failed or skipped required check blocks stable release.
 
 - [ ] **v0.10.0** — Verify the repository rules and required PR checks in effect. Test the contribution process without release credentials. Review workflow permissions, dependency pins, update policy, security reporting and contributor documentation.
-- [ ] **v0.11.0** — Test shared rendering, selection retention, cancellation, safe defaults, language fallback and plan equality across locales. Verify malformed or executable translation data is rejected or treated as inert text.
+- [x] **v0.11.0** — Test shared rendering, selection retention, cancellation, safe defaults, language fallback and plan equality across locales. Verify malformed or executable translation data is rejected or treated as inert text.
 - [ ] **v0.12.0** — Validate English and Persian coverage, including recovery warnings and mixed-direction values. Exercise small and large terminals, and walk through a Korean catalog contribution without Bash edits. Identify unlocalized external tool output.
-- [ ] **v0.13.0** — Demonstrate export, preview, comparison and repeat application on a second disposable VM. Check old profiles, secret exclusion, unsupported keys, private permissions and recovery limits.
-- [ ] **v0.14.0** — Document the supported module interface. Test a contributor module, duplicate IDs, missing metadata, unsupported capabilities and failure recovery. Ensure the build includes only reviewed code.
-- [ ] **v0.15.0** — Publish per-platform evidence for Ubuntu 22.04, 24.04 and 26.04, Debian 12 and 13, AMD64 and ARM64. Mark every scenario by actual environment. Repeat reboot and access recovery, test combined SSH and firewall trials, interrupted operations, failed writes and insufficient resources. Publish gaps and withhold unverified support claims.
+- [x] **v0.13.0** — Demonstrate export, preview, comparison and repeat application on a second disposable VM. Check old profiles, secret exclusion, unsupported keys, private permissions and recovery limits.
+- [x] **v0.14.0** — Document the supported module interface. Test a contributor module, duplicate IDs, missing metadata, unsupported capabilities and failure recovery. Ensure the build includes only reviewed code.
+- [x] **v0.15.0** — Publish per-platform evidence for Ubuntu 22.04, 24.04 and 26.04, Debian 12 and 13, AMD64 and ARM64. Mark every scenario by actual environment. Repeat reboot and access recovery, test combined SSH and firewall trials, interrupted operations, failed writes and insufficient resources. Publish gaps and withhold unverified support claims.
 - [ ] **v1.0.0-rc.1** — Freeze the candidate revision. Reproduce the build and compare bytes. Verify the SHA-256, signing identity, repository, workflow, source revision and build provenance. Reject a modified artifact. Rehearse installation, upgrade and documented recovery on disposable machines. Review all source references and remaining risks.
 - [ ] **Draft review** — Present the exact proposed stable revision, release notes, artifact digests, verification commands, compatibility table, limitations and outstanding blockers to the maintainer. Record the approval decision separately.
 
