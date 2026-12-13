@@ -26,7 +26,7 @@ p{margin:0;color:var(--muted)}
 button,select{cursor:pointer;color:inherit;font:inherit;border:0;background:transparent}
 button:focus-visible,select:focus-visible{outline:3px solid #148cce;outline-offset:2px}
 button:disabled{opacity:.42;cursor:default}
-button:hover:not(:disabled),select:hover{background:#dce7e2}
+button:hover:not(:disabled,.active,[aria-pressed=true]),select:hover{background:#dce7e2}
 .controls{gap:20px;flex-wrap:wrap;justify-content:space-between;padding:15px 0 20px;border-top:1px solid var(--line)}
 .legend{display:block;color:#546a6e;font-size:10px;margin-bottom:6px}
 .group{padding:3px;background:#e2e8e4;border-radius:10px;gap:2px}
