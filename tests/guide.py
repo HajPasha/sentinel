@@ -116,7 +116,7 @@ assert term.exitstatus == 0
 
 # Validate the actual serialized record and end-to-end decisions with fake
 # terminals. Only the reviewed workflow can ever emit an apply record.
-host = types.SimpleNamespace(os='Ubuntu',arch='amd64',virt='KVM',cpu=2,zone='UTC',
+host = types.SimpleNamespace(os='Ubuntu',code='noble',arch='amd64',virt='KVM',cpu=2,zone='UTC',
                              ram=2048,swap=2048,fs='ext4',free=24000,resolved=True,
                              archive='https://archive.ubuntu.com/ubuntu',managed='none',
                              installed={'curl'},swap_paths='/swapfile',swappiness='20',

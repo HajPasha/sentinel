@@ -31,7 +31,7 @@ guide_inventory() {
                     }' "$file" -)
                 url=${url%/}
                 if [[ $url =~ ^https?://[A-Za-z0-9.-]+/[A-Za-z0-9_/-]+$ ]]; then
-                    guide_archive="https://${url#*://}"
+                    guide_archive="$url"
                 fi
             fi
         fi

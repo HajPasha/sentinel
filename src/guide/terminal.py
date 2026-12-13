@@ -78,10 +78,12 @@ class Terminal:
         self.steps = []
         self.resume = None
 
-    def key(self):
+    def key(self, tick=False):
         while not select.select([self.stream], [], [], .2)[0]:
             if os.get_terminal_size(self.stream.fileno()) != self.size:
                 return 'resize'
+            if tick:
+                return 'tick'
         k = self.stream.read(1)
         if k and os.get_terminal_size(self.stream.fileno()) != self.size:
             # Drop a key pressed while the old frame was disappearing.
@@ -131,7 +133,14 @@ class Terminal:
                     put(i+3, cols-rail if rtl else 2, rail-2, v,
                         'head' if self.step == i+1 else 'dim')
                 style, text = lines[i] if i < len(lines) else ('text', '')
-                put(i+3, 2 if rtl else 2+rail, body, text, style)
+                col = 2 if rtl else 2+rail
+                if isinstance(text, list):
+                    # Position each field separately, including in visual RTL.
+                    for span, value in (reversed(text) if rtl else text):
+                        put(i+3, col, span, value, style)
+                        col += span
+                else:
+                    put(i+3, col, body, text, style)
             put(rows-1, 2, cols-3, foot, 'head')
         self.stream.write((''.join(out)+'\033[0m').encode())
 

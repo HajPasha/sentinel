@@ -24,7 +24,7 @@ def T(label):
 
 
 '''
-for file in ('terminal', 'checks', 'wizard'):
+for file in ('terminal', 'checks', 'comparison', 'wizard'):
     body += (root/'src'/'guide'/(file+'.py')).read_text()+'\n\n'
 compile(body, 'guide', 'exec')
 if 'SENTINEL_GUIDE' in body.splitlines():

@@ -37,6 +37,7 @@ python3 tests/maintenance.py
 python3 tests/audit.py
 python3 tests/menu.py
 python3 tests/guide.py
+python3 tests/comparison.py
 python3 tests/languages.py
 python3 tests/bootstrap.py
 echo 'Checks passed'
