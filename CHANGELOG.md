@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1 · Review candidate
+
+- Added [draft notes](docs/release-draft.md), read-only verification and an optional private installation procedure.
+- Check candidate checksums in the documentation, verify repeatable builds, rehearse a 0.9.0 upgrade and prepare a signed provenance bundle on an accepted main push.
+- The stable version and release tag need separate maintainer approval.
+
 ## 0.15.1 · Recovery language and contributor tests
 
 - Preserved the selected language in administrative messages and generated SSH and firewall recovery helpers. Added wide-glyph review and contributor rollback tests.

@@ -1,6 +1,8 @@
-# Testing Sentinel 0.9.0
+# Testing Sentinel
 
 [Compatibility results](compatibility.md) · [Setup profiles](automation.md) · [Recovery](audit.md)
+
+For the review candidate, use the [download and verification procedure](release-draft.md) before running code. The baseline below is the historical comparison used by the upgrade test.
 
 ## On an existing server
 
