@@ -12,6 +12,16 @@ plan_packages() {
     if [[ $group == admin || $group == all ]]; then candidates+=(htop tmux ncdu jq); fi
     if [[ $group == net || $group == all ]]; then candidates+=(dnsutils mtr-tiny iputils-ping); fi
     local pkg state rc
+    if [[ $group == pick:* ]]; then
+        [[ $group =~ ^pick:[a-z-]+(,[a-z-]+)*$ ]] || return 2
+        IFS=, read -ra candidates <<<"${group#pick:}"
+        for pkg in "${candidates[@]}"; do
+            case $pkg in
+                ca-certificates|curl|git|unzip|htop|tmux|ncdu|jq|dnsutils|mtr-tiny|iputils-ping) ;;
+                *) return 2 ;;
+            esac
+        done
+    fi
     for pkg in "${candidates[@]}"; do
         rc=0
         state=$(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null) || rc=$?

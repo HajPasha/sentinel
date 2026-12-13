@@ -122,7 +122,7 @@ setup_preview_tty() {
     if [[ -z ${TERM:-} || $TERM == dumb ]] || ! ( : </dev/tty ) 2>/dev/null; then
         echo "$need_tty" >&2; return 1
     fi
-    if [[ $language == en ]] && ! command -v whiptail >/dev/null; then
+    if [[ $language == en ]] && { [[ ! -x /usr/bin/python3 ]] || ! command -v dpkg >/dev/null; } && ! command -v whiptail >/dev/null; then
         echo 'Whiptail missing. Use --config FILE --dry-run for a text preview.' >&2
         return 1
     fi

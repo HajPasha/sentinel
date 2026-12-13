@@ -23,9 +23,13 @@ interactive() {
     terminal_colors
     if [[ $1 == --language ]]; then language_menu; return; fi
     if [[ -n $1 ]]; then open_module "$1"; return; fi
+    if [[ -x /usr/bin/python3 ]] && command -v dpkg >/dev/null; then
+        saffron home
+        return
+    fi
     while screen_size; do
         detect_system
-        local summary="$intro (1-14)" visible
+        local summary="$intro" visible
         visible=$((height > 15 ? 7 : height - 9))
         if [[ $language == en ]] && (( height >= 18 && width >= 55 )); then
             visible=$((height - 13))
@@ -34,8 +38,7 @@ interactive() {
         choice=$(ui_dialog --default-item "$previous" --title "$title" --cancel-button "$exit_label" \
             --menu "$summary" "$height" "$width" "$visible" \
             1 "$overview" 2 "$resources" 3 "$readiness" 4 "Guided setup" \
-            5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 8 "SSH access" \
-            9 "Firewall" 10 "Security" 11 "Network" 12 "Audit + recovery" 13 "Language" 14 "Profiles" 3>&1 1>&2 2>&3) || {
+            5 "Swap management" 6 "DNS settings" 7 "APT mirrors" 11 "Network" 12 "Audit + recovery" 13 "Language" 14 "Profiles" 3>&1 1>&2 2>&3) || {
                 rc=$?
                 if [[ $rc == 1 || ( $rc == 255 && -z $choice ) ]]; then return 0; fi
                 echo "$choice" >&2
@@ -48,7 +51,7 @@ interactive() {
             1) heading=$overview; body=$(overview_text) ;;
             2) heading=$resources; body=$(resource_text) ;;
             3) heading=$readiness; body=$(checks_text) ;;
-            4|5|6|7|8|9|10|11|12|14) open_module "$choice"; continue ;;
+            4|5|6|7|11|12|14) open_module "$choice"; continue ;;
             *) return 1 ;;
         esac
         ui_dialog --title "$heading" --ok-button "$back_label" \

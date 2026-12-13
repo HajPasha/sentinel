@@ -55,15 +55,6 @@ with tempfile.TemporaryDirectory() as tmp:
     env=dict(os.environ, HOME=tmp,TERM="xterm",LC_ALL="C.UTF-8")
     def start(*args,size=(14,36)):
         return pexpect.spawn("bash",[app,*args],env=env,encoding="utf-8",dimensions=size,timeout=8)
-    for size in [(14,36),(24,80)]:
-        with start("--lang","fa","--setup","--dry-run",size=size) as term:
-            for label in ["عملیات مدیریت بسته‌ها","نصب ابزارهای مورد نیاز","منطقهٔ زمانی"]:
-                term.expect_exact(label)
-                term.send("\r")
-            term.expect(r"هیچ\s+تغییری\s+اعمال\s+نشد")
-            term.send("\r")
-            term.expect(pexpect.EOF)
-        assert term.exitstatus==0
     for args, label in [("--ssh","انتخاب کار"),("--network","ابزارهای شبکه"),
                         ("--firewall","دیوار آتش و داکر"),("--security","محافظت از سرور"),
                         ("--dns","گزینه‌های نام‌سرور"),("--mirrors","کدام مخزن‌ها")]:
@@ -78,11 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
         term.expect(pexpect.EOF)
     assert (path/".sentinel-language").read_text()=="fa\n"
     with start() as term:
-        term.expect_exact("مشخصات سرور")
-        term.send("j\r")
-        term.expect_exact("کل حافظه")
-        term.send("\r")
-        term.expect_exact("2/14")
+        term.expect_exact("راه‌اندازی گام‌به‌گام")
         term.send("q")
         term.expect(pexpect.EOF)
     with start("--lang","fa","--benchmark") as term:

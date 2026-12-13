@@ -2,7 +2,7 @@
 
 [Roadmap](../architecture.md#release-roadmap) · [Interactive storyboard](ui-storyboard.html) · [English and Persian preview](ui-comparison.png) · [Review checklist](release-review.md)
 
-**Review in progress.** Navigator (B) is the preferred starting point. The adaptive behavior, palette, menu contents and order still need a decision. A dedicated renderer is an option if it preserves consistency. The installed interface stays unchanged and step 3 of the release review remains on hold.
+**Saffron approved on 2026-12-13.** See the [current eight-step implementation](saffron.md) for Navigator, Focus and Plain. The earlier prototypes and diagnosis below document the design process. The terminal acceptance matrix still applies. Step 3 of release review remains on hold.
 
 ![One shared swap decision across Navigator, Focus and Plain](ui-layouts.png)
 

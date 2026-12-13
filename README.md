@@ -12,7 +12,7 @@ Sentinel is a Bash toolkit in development for people who administer Linux server
 
 **Swappiness correction in 1.0.0-rc.1.1.** The signed RC.1 download below predates a guard against replacing locally edited settings. Use it for read-only tests only. See [the corrected behavior and older files](docs/swap.md#existing-swappiness-files). The correction is a development build. Keep stable publication on hold.
 
-**Next candidate · [UI redesign](docs/ui-redesign.md)** — Compare [adaptive layouts](docs/ui-layouts.png) and [six palettes](docs/ui-palettes.png), or download the [offline storyboard](docs/ui-storyboard.html) and try resizing a terminal in your browser. The current guided wizard still asks about APT, optional tools and timezone. The expanded walkthrough is a proposal. Final review is paused while we choose the interface.
+**[Saffron guided setup](docs/saffron.md) · 1.0.0-rc.1.2 development build.** The current checkout contains eight steps in English and Persian. The signed RC.1 download below predates this design. In a reviewed checkout, preview Saffron with `bash dist/sentinel.sh --setup --dry-run`. The [terminal acceptance matrix](docs/ui-redesign.md#acceptance-matrix) and final release review remain open.
 
 ## Test your server
 
@@ -48,13 +48,13 @@ An installed package does not establish that its service is active. The checks d
 
 The candidate includes these features. To test a newer change, review the checkout, verify the [build](#development) and run the generated script from `dist/`.
 
-- **Profiles** (item 14, `--profiles`) can save and compare portable setup choices. See [the profile guide](docs/automation.md#portable-profiles-in-development-builds-from-013).
+- **Profiles** (`--profiles`) can save and compare portable setup choices. See [the profile guide](docs/automation.md#portable-profiles-in-development-builds-from-013).
 - **Modules** are registered at build time. List them with `--modules`. Try `--module pulse` or [build a sample contribution](docs/modules.md).
-- **Language** (item 13) saves an account preference. Use `--lang fa` before an interactive command to try Persian for one session.
+- **Language** saves an account preference. Use `--lang fa` before an interactive command to try Persian for one session.
 
 ## Preview or automate setup
 
-Use `bash sentinel.sh --setup --dry-run` to walk through setup without applying changes. Whiptail must already be installed for this preview.
+Use `bash sentinel.sh --setup --dry-run` to walk through setup without applying changes. Saffron requires system Python 3 and dpkg. The older English fallback requires Whiptail.
 
 For a text preview, start in a trusted directory with a new filename. The embedded template keeps current settings.
 
@@ -69,36 +69,38 @@ Edit `sentinel.ini` to choose APT maintenance, a tool group and a timezone. Revi
 
 ## Network and diagnostics
 
-Use **11 · Network** to review TCP and queue defaults, including BBR where available. Start with `bash sentinel.sh --network-info` for a local report without sudo. Use `bash sentinel.sh --benchmark` for individual CPU, RAM, disk, latency, DNS or download samples. Each test shows its cost and destination before approval.
+Use **Troubleshooting** to review TCP and queue defaults, including BBR where available. Start with `bash sentinel.sh --network-info` for a local report without sudo. Use `bash sentinel.sh --benchmark` for individual CPU, RAM, disk, latency, DNS or download samples. Each test shows its cost and destination before approval.
 
 [Network controls, limits and recovery](docs/network.md)
 
 ## Audit and recovery
 
-Open **12 · Audit + recovery** or use `bash sentinel.sh --pulse` for local health and weekly package activity. Run `bash sentinel.sh --audit` to include readable Lynis results. The reports run on demand. No login hook or advisory feeds are enabled.
+Open **Audit and recovery** or use `bash sentinel.sh --pulse` for local health and weekly package activity. Run `bash sentinel.sh --audit` to include readable Lynis results. The reports run on demand. No login hook or advisory feeds are enabled.
 
 Use `--logs` to inspect private transaction history. The `--restore` wizard supports verified v0.7+ changes to swappiness, kernel hardening, TCP and default queues. Review the [scope and recovery limits](docs/audit.md) before restoring.
 
 ## Languages and Persian support
 
-Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. This mode lets your SSH client render right-to-left text. If your client needs pre-shaped letters, try `--persian-whiptail`. For the working Persian interface use `bash sentinel.sh --lang fa`. Menu 13 saves your language. Try `bash sentinel.sh --lang fa --setup --dry-run` for a read-only walkthrough. See [the translation guide and Korean starter catalog](docs/translation.md).
+Try `bash sentinel.sh --persian-preview` to check Persian text in your terminal without making changes or installing packages. This mode lets your SSH client render right-to-left text. If your client needs pre-shaped letters, try `--persian-whiptail`. For the working Persian interface use `bash sentinel.sh --lang fa`. The Language menu saves your language. Try `bash sentinel.sh --lang fa --setup --dry-run` for a read-only walkthrough. See [the translation guide and Korean starter catalog](docs/translation.md).
 
 [راهنمای نمایش فارسی و انتخاب قلم](docs/persian.md)
 
 ## Guided setup
 
-Select **4 · Guided setup** or run `bash sentinel.sh --setup`. Start as your regular user. Sentinel uses sudo for approved administrative commands when needed.
+Choose **Guided setup** or run `bash dist/sentinel.sh --setup` from a reviewed development checkout. Use a disposable VM for changes. A live English launch can install missing Whiptail before the wizard.
 
-1. Keep packages unchanged, refresh APT indexes, or refresh and run a conservative upgrade. No automatic removals or reboots.
-2. Skip optional tools or choose essential, administration or networking tools. Missing tools trigger an index refresh. Review the exact package names before approval.
-3. Keep the current timezone, choose UTC or Asia/Tehran, enter an IANA zone, or open the distribution’s `dpkg-reconfigure tzdata` wizard after approval. Changes require a working systemd time service.
-4. Read the plan and press Tab to reach Next. The final confirmation defaults to **No**. Skipping everything requires no privileges.
+1. Inspect system and display details together, then choose a timezone.
+2. Keep the current DNS and archive or opt into provider and mirror comparisons.
+3. **Start system package updates?** Choose **Yes (recommended)** to plan a refresh and upgrade or **No, skip** to omit the upgrade.
+4. Pick missing tools individually or by group. A mirror change or new tools can require fresh indexes even if you skip the upgrade.
+5. Review the existing swap configuration. Keep external swap intact.
+6. Review or edit the plan. To apply, move from **Cancel** to **Confirm changes** and type `YES`. APT can restart services. Upgrades cannot be rolled back automatically.
 
-Timezone changes save the previous localtime and optional timezone file under a private `/var/backups/sentinel-time.*` directory. To revert a zone, select the previous zone in setup. Package operations can restart services. Sentinel cannot undo a package upgrade. On failure, review completed steps before retrying. The package and timezone wizard does not roll back automatically.
+See the [eight steps, verification and recovery](docs/saffron.md). SSH, firewall and protection actions are outside the guided menus.
 
 ## SSH access
 
-Select **8 · SSH access** or run `bash sentinel.sh --ssh`. Prepare a non-root administrator, import one verified SSH public key from a paste, a local account or GitHub, and review the SSH trial. Account and key changes are independent of trial rollback.
+Outside the guided flow, run `bash sentinel.sh --ssh`. Prepare a non-root administrator, import one verified SSH public key from a paste, a local account or GitHub, and review the SSH trial. Account and key changes are independent of trial rollback.
 
 **Keep your existing connection and provider console available.** The trial requires a fresh direct SSH login and sudo confirmation within five minutes. Confirmation disables root SSH and password-only logins server-wide. Optional TOTP adds a second prompt alongside the normal PAM password for the chosen key holder. The rollback timer does not survive a reboot.
 
@@ -106,10 +108,10 @@ Select **8 · SSH access** or run `bash sentinel.sh --ssh`. Prepare a non-root a
 
 ## Firewall and host protection
 
-| Menu | Command | Start here |
+| Task | Command | Start here |
 | --- | --- | --- |
-| 9 · Firewall | `bash sentinel.sh --firewall` | Inspect UFW and Docker publications before changing any rules. |
-| 10 · Security | `bash sentinel.sh --security` | Read the status report and AppArmor counts. Review individual kernel and APT settings. |
+| Firewall | `bash sentinel.sh --firewall` | Inspect UFW and Docker publications before changing any rules. |
+| Security | `bash sentinel.sh --security` | Read the status report and AppArmor counts. Review individual kernel and APT settings. |
 | Security → Fail2Ban SSH | `bash sentinel.sh --fail2ban` | Configure retry and ban limits, the detected SSH port and trusted IP exclusions. |
 
 **Keep your existing session and provider console available.** UFW activation can interrupt connections and block services. Every firewall change needs confirmation from a new SSH session within five minutes. The rollback timer does not survive a reboot. Adding a trusted source does not remove existing broader rules. Published container ports can bypass UFW.
@@ -118,13 +120,13 @@ Select **8 · SSH access** or run `bash sentinel.sh --ssh`. Prepare a non-root a
 
 ## Maintenance tools
 
-These run individually from the menu or via the following flags. They are separate from the package and timezone wizard.
+These standalone commands retain the previous maintenance dialogs. See [Saffron](docs/saffron.md) for the updated guided comparisons.
 
-| Menu | Command | Scope |
+| Task | Command | Scope |
 | --- | --- | --- |
-| 5 | `bash sentinel.sh --swap` | View swap, create or resize a managed file, remove it or set swappiness |
-| 6 | `bash sentinel.sh --dns` | Compare DNS response times, test a custom IPv4 resolver or remove the Sentinel override |
-| 7 | `bash sentinel.sh --mirrors` | Compare signed archive metadata for international mirrors, optionally including Iran |
+| Swap | `bash sentinel.sh --swap` | View swap, create or resize a managed file, remove it or set swappiness |
+| DNS | `bash sentinel.sh --dns` | Compare DNS response times, test a custom IPv4 resolver or remove the Sentinel override |
+| Mirrors | `bash sentinel.sh --mirrors` | Compare signed archive metadata for international mirrors, optionally including Iran |
 
 ### Swap
 
@@ -154,14 +156,7 @@ Backups cover configuration, not swap contents, downloaded indexes or installed 
 
 ## Example guided session
 
-Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a responsive package mirror, swap space and a separate administrator account.
-
-1. **Inspect the server.** Check the distribution, architecture, disk space, active swap, SSH settings and firewall rules.
-2. **Choose a workflow.** Start fresh or select an individual maintenance task. Keep existing settings or review proposed changes one at a time.
-3. **Choose your region.** Select a timezone with `dpkg-reconfigure tzdata`. Optionally compare package mirrors, including candidates for servers in Iran.
-4. **Review the plan.** See which files will change, which actions require network access, and which actions cannot be undone.
-5. **Apply and verify.** Back up affected settings, apply approved changes and check the result. For SSH changes, confirm access from a new session within five minutes or let Sentinel restore the previous access settings.
-6. **Keep the report.** Review completed, skipped and failed tasks. Use the [optional private install](docs/release-draft.md#optional-user-installation-and-rollback) to keep a local `sentinel` command.
+On a fresh VM, preview the [eight-step setup](docs/saffron.md). Keep DNS and mirrors, select **No, skip**, skip all tools and keep the current timezone and swap. The review should show `APT: keep`. Revisit Updates and choose **Yes (recommended)**. Check for `APT: upgrade`, then finish the preview. Neither choice applies changes in preview mode.
 
 ## Candidate scope
 
@@ -174,7 +169,7 @@ Imagine setting up a 2 GB VPS over SSH from your phone. You want local time, a r
 | Diagnostics | Optional CPU, RAM, disk, bandwidth, latency and DNS tests with resource warnings |
 | Automation | Dry runs and unattended operation from a validated INI file |
 
-English uses Whiptail. Persian uses native UTF-8 dialogs. The compatibility preview was confirmed on one Android SSH client. The expanded workflows still need human review on more terminals.
+Home and guided setup share Saffron on Python-equipped systems. Standalone maintenance dialogs still use Whiptail for English and native UTF-8 for Persian. The compatibility preview was confirmed on one Android SSH client. The expanded workflows still need human review on more terminals.
 
 ## Target platforms
 

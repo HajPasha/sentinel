@@ -22,6 +22,8 @@ trap 'rm -f "$tmp"' EXIT
         printf '\n# %s\n' "$file"
         cat "$file" || exit 1
     done
+    python3 -B scripts/guide.py || exit 1
+    cat src/core/guide.sh || exit 1
     python3 scripts/modules.py || exit 1
     cat src/main.sh || exit 1
 } > "$tmp"

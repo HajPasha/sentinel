@@ -19,7 +19,11 @@ setup_plan() {
     local context=$1
     [[ $target == yes ]] || { echo "Setup unavailable on this platform." >&2; return 1; }
     case $requested_apt in keep|refresh|upgrade) ;; *) worker_say apt >&2; return 2 ;; esac
-    case $group in skip|base|admin|net|all) ;; *) worker_say tools >&2; return 2 ;; esac
+    case $group in
+        skip|base|admin|net|all) ;;
+        pick:*) [[ $context == wizard ]] || return 2 ;;
+        *) worker_say tools >&2; return 2 ;;
+    esac
     apt_mode=$requested_apt
     tz=$requested_tz
     packages=()
@@ -95,6 +99,14 @@ setup_worker "$@"' sentinel "$1" "$requested_apt" "$group" "$requested_tz" "$fin
 }
 
 guided_setup() {
+    if [[ -x /usr/bin/python3 ]] && command -v dpkg >/dev/null; then
+        saffron "${1:-wizard}"
+    else
+        classic_setup "$@"
+    fi
+}
+
+classic_setup() {
     local requested_apt group requested_tz apt_mode tz plan
     local -a packages=()
     if [[ $target != yes ]]; then notice "Setup unavailable on this platform."; return 1; fi

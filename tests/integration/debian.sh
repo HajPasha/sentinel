@@ -13,6 +13,7 @@ runuser -u nobody -- bash -ec '
     bash dist/sentinel.sh --info | grep -Fx "Target OS and CPU: yes"
     bash dist/sentinel.sh --config config/example.ini --dry-run
     python3 tests/menu.py
+    python3 tests/guide.py
     python3 tests/config.py
     python3 tests/maintenance.py
     python3 tests/audit.py
