@@ -4,6 +4,8 @@
 
 [Checklist](release-review.md) · [Platform evidence](compatibility.md) · [Operations and sources](operations.md) · [Changelog](../CHANGELOG.md)
 
+**Historical RC.1 evidence.** Restrict this artifact to read-only checks due to the [swappiness issue](swap.md#existing-swappiness-files). Installation steps below document the completed rehearsal. Defer deployment until a corrected candidate is verified.
+
 ## Proposed notes
 
 Sentinel guides Ubuntu and Debian administrators through one reviewed change at a time. Start with a local self-test and a dry run. The English and Persian menus support package preparation, timezone selection, swap management, resolver and archive checks, account preparation, SSH and firewall trials, security settings and local diagnostics.

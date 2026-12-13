@@ -8,7 +8,7 @@ change_script() {
         updates) funcs='updates_change managed_setting remember_unit restore_units' ;;
         jail) funcs='jail_change jail_config managed_setting remember_unit restore_units lock_access detected_ssh_port valid_ssh_port ssh_listening network_source' ;;
         swap) funcs='swap_change managed_swap check_space swap_cleanup swap_line' ;;
-        tuning) funcs='tuning_change' ;;
+        tuning) funcs='tuning_change tuning_file_ok' ;;
         resolver) funcs='resolver_change resolved_stub valid_ip' ;;
         mirror) funcs='mirror_change render_sources known_mirrors' ;;
         *) return 1 ;;
