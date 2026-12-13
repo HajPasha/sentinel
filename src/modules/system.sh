@@ -18,16 +18,16 @@ admin_run() {
 setup_plan() {
     local context=$1
     [[ $target == yes ]] || { echo "Setup unavailable on this platform." >&2; return 1; }
-    case $requested_apt in keep|refresh|upgrade) ;; *) echo 'Invalid apt action.' >&2; return 2 ;; esac
-    case $group in skip|base|admin|net|all) ;; *) echo 'Invalid tools group.' >&2; return 2 ;; esac
+    case $requested_apt in keep|refresh|upgrade) ;; *) worker_say apt >&2; return 2 ;; esac
+    case $group in skip|base|admin|net|all) ;; *) worker_say tools >&2; return 2 ;; esac
     apt_mode=$requested_apt
     tz=$requested_tz
     packages=()
     case $tz in
         keep) ;;
-        select) [[ $context == wizard ]] || { echo 'Timezone selection needs the wizard.' >&2; return 2; } ;;
+        select) [[ $context == wizard ]] || { worker_say select >&2; return 2; } ;;
         *)
-            valid_zone "$tz" || { echo 'Invalid or unavailable timezone.' >&2; return 2; }
+            valid_zone "$tz" || { worker_say zone >&2; return 2; }
             if [[ $tz == "$zone" || /etc/localtime -ef /usr/share/zoneinfo/$tz ]]; then tz=keep; fi ;;
     esac
     plan_packages || return 1
@@ -57,31 +57,31 @@ setup_worker() {
     detect_system
     setup_plan "$operation" || return 1
     actual_plan=$(setup_fingerprint) || return 1
-    [[ -n $reviewed && $actual_plan == "$reviewed" ]] || { echo 'Setup state changed. Review a new plan.' >&2; return 1; }
+    [[ -n $reviewed && $actual_plan == "$reviewed" ]] || { worker_say stale >&2; return 1; }
     if [[ $tz != keep ]]; then
         if ! timedatectl show -p Timezone --value >/dev/null 2>&1; then
-            echo "Timezone setup requires timedated. Nothing applied." >&2; return 1
+            worker_say timedated >&2; return 1
         fi
         if ! backup=$(mktemp -d /var/backups/sentinel-time.XXXXXXXX) ||
             ! cp -a /etc/localtime "$backup/" ||
             { [[ -e /etc/timezone ]] && ! cp -a /etc/timezone "$backup/"; }; then
-            echo "Timezone backup failed. Stopping." >&2; return 1
+            worker_say tzbackup >&2; return 1
         fi
         completed+=" Backup: $backup."
-        printf 'Timezone backup: %s\n' "$backup"
+        worker_say tz_saved "$backup"
     fi
     if ! apply_packages || ! apply_timezone; then
-        echo "Stopped on error or cancellation. Changes may remain. Completed:$completed" >&2
+        worker_say cancel "$completed" >&2
         return 1
     fi
     if [[ -e /run/reboot-required ]]; then completed+=" Reboot requested by system."; fi
-    echo "Completed:$completed"
+    worker_say complete "$completed"
 }
 
 setup_dispatch() {
     local code rc fingerprint
     fingerprint=$(setup_fingerprint) || return 1
-    code=$(declare -f detect_system os_field unit_state valid_zone plan_packages setup_plan setup_fingerprint \
+    code=$(worker_bundle && declare -f detect_system os_field unit_state valid_zone plan_packages setup_plan setup_fingerprint \
         apply_packages apply_timezone setup_worker) || return 1
     # Values are arguments to a fixed function bundle, never shell source.
     # shellcheck disable=SC2016
@@ -90,7 +90,7 @@ setup_dispatch() {
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 setup_worker "$@"' sentinel "$1" "$requested_apt" "$group" "$requested_tz" "$fingerprint" && return 0
     rc=$?
-    if (( rc == 75 )); then echo 'Another Sentinel change is running.' >&2; fi
+    if (( rc == 75 )); then worker_say locked >&2; fi
     return 1
 }
 

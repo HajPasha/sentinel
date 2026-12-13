@@ -16,7 +16,7 @@ fw_state() {
     case "$state" in
         'Status: active'*) echo active ;;
         'Status: inactive'*) echo inactive ;;
-        *) echo "Cannot determine UFW state." >&2; return 1 ;;
+        *) worker_say ufw >&2; return 1 ;;
     esac
 }
 
@@ -28,7 +28,7 @@ fw_rule() {
         [[ $(network_source "$src") == "$src" ]] || return 1
     fi
     if [[ $proto == tcp && $number == "$port" && $op != allow ]]; then
-        echo "The SSH listener cannot be blocked." >&2; return 1
+        worker_say block >&2; return 1
     fi
     case $op in allow|deny) ;; *) return 1 ;; esac
     # Insertion skips identical/conflicting tuples instead of rewriting their owner.
@@ -59,14 +59,14 @@ fw_apply() {
             item=$(fw_numbered_rule "$number")
             [[ -n $item && $item == "$expected" ]] || return 1
             if [[ $item =~ \][[:space:]]+$port/tcp ]]; then
-                echo "Refusing to delete the SSH rule." >&2; return 1
+                worker_say delete >&2; return 1
             fi
             ufw --force delete "$number" ;;
         *) return 1 ;;
     esac
     [[ $(fw_state) == active ]] || return 1
     if [[ $action != delete ]] && ! ufw status | grep -F "# $unit" >/dev/null; then
-        echo "Rule not added. Check existing rules for duplicates or conflicts." >&2
+        worker_say conflict >&2
         return 1
     fi
 }
@@ -82,7 +82,7 @@ fw_restore() {
     local i path failed=0
     trap - EXIT INT TERM HUP
     set +e
-    echo "Restoring UFW settings from $work"
+    worker_say restore_fw "$work"
     if [[ $before == inactive ]]; then ufw --force disable || failed=1; fi
     while IFS=$'\t' read -r i path; do
         if [[ -f $work/$i ]]; then
@@ -94,7 +94,7 @@ fw_restore() {
     if [[ $before == active ]]; then ufw --force reload || failed=1; fi
     [[ $(fw_state) == "$before" ]] || failed=1
     if (( failed )); then
-        echo "Recovery incomplete. Use the provider console and inspect $work/manifest." >&2
+        worker_say incomplete "$work" >&2
         return 1
     fi
     fw_finish restored
@@ -111,12 +111,12 @@ fw_resume() {
     local ready admin=${SUDO_USER:-}
     ready=$(cat "$work/ready")
     if ! fresh_ssh_login || [[ $(fw_state) != active ]]; then
-        echo "Use a fresh direct SSH connection on port $port. Rollback remains armed." >&2
+        worker_say fw_login "$port" >&2
         return 1
     fi
     systemctl is-active --quiet "$unit.timer"
     fw_finish confirmed
-    echo "Firewall confirmed. Test the services you intend to expose."
+    worker_say fw_success
 }
 
 fw_prepare() {
@@ -131,6 +131,7 @@ fw_prepare() {
     for helper in confirm rollback; do
         {
             printf '#!/bin/bash\n'
+            worker_bundle
             declare -f fw_resume fw_finish fw_restore fw_state fresh_ssh_login
             printf 'work=%q\nunit=%q\npending=%q\nbefore=%q\nport=%q\n' "$work" "$unit" "$pending" "$before" "$port"
             printf 'fw_resume %s\n' "$helper"
@@ -150,15 +151,15 @@ fw_begin() {
     lock_access
     pending=/var/backups/sentinel/firewall-pending
     port=$(detected_ssh_port)
-    [[ $port == "$1" ]] || { echo "SSH port changed. Review again." >&2; return 1; }
+    [[ $port == "$1" ]] || { worker_say changed >&2; return 1; }
     shift
     before=$(fw_state)
     if [[ -s /proc/net/if_inet6 || -r /proc/net/if_inet6 || $2 == *:* ]]; then
         grep -Eiq '^IPV6="?yes"?(#.*)?$' /etc/default/ufw ||
-            { echo "IPv6 filtering is disabled. Review /etc/default/ufw first." >&2; return 1; }
+            { worker_say ipv6 >&2; return 1; }
     fi
     if grep -Eiq '^MANAGE_BUILTINS="?yes' /etc/default/ufw; then
-        echo "Review custom MANAGE_BUILTINS configuration first." >&2; return 1
+        worker_say builtins >&2; return 1
     fi
     fw_prepare
     trap 'fw_restore; exit 1' EXIT
@@ -168,12 +169,12 @@ fw_begin() {
     systemctl is-active --quiet "$unit.timer"
     ssh_ticks > "$work/ready"
     trap - EXIT INT TERM HUP
-    echo "Trial active. Backups: $work"
+    worker_say trial "$work"
 }
 
 fw_start() {
     local code
-    code=$(declare -f fw_begin fw_prepare fw_apply fw_state fw_rule fw_numbered_rule \
+    code=$(worker_bundle && declare -f fw_begin fw_prepare fw_apply fw_state fw_rule fw_numbered_rule \
         fw_restore fw_finish fw_resume save_config lock_access detected_ssh_port \
         ssh_listening valid_ssh_port fresh_ssh_login ssh_ticks network_source) || return 1
     admin_run /bin/bash -c "$code"$'\n''fw_begin "$@"' sentinel "$@"

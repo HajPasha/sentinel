@@ -35,3 +35,5 @@ Use unique lowercase identifiers with digits or underscores after the first char
 5. For a stateful example, follow the [swap implementation](../src/modules/swap.sh), [operating record](swap.md) and [maintenance regression tests](../tests/maintenance.py). The manifest cannot guarantee rollback. Remote access needs its own timed, fresh-login trial.
 
 Registration and file checks are Sentinel policy. The build uses the Python [JSON parser](https://docs.python.org/3/library/json.html) and [path resolution](https://docs.python.org/3/library/pathlib.html#pathlib.Path.resolve). Review compiler changes together with their generated script.
+
+The second half of the [sample fixture](../tests/modules.py) registers an interactive entry against a temporary preference file. It checks discovery, unsupported environments, rejected input, cancellation, a simulated verification failure with rollback, a verified change and a repeat run. The fixture exercises the module contract as an ordinary user. Privileged implementations still need the separate transaction and disposable machine tests above.

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC1091
 set -euo pipefail
+# shellcheck source=/dev/null
+source <(python3 scripts/catalog.py)
+source src/core/messages.sh
+# shellcheck source=/dev/null
 source src/core/protection.sh
 source src/core/ssh-guard.sh
 source src/modules/security.sh

@@ -29,3 +29,9 @@ The [renderer](../src/core/dialog.sh) receives display text separately from acti
 Use `--lang en` or `--lang fa` before an interactive command to change that run. Menu item 13 and `--language` save a selection in the current account’s private `~/.sentinel-language` file. The no-argument menu reads it. Choose English to switch back. A direct CLI action can always specify its locale. Preferences contain no credentials.
 
 The [language tests](../tests/languages.py) check every entry against the compiled output, reject invalid fields and controls, exercise a Korean fixture containing inert shell punctuation, and drive Persian menus in pseudo-terminals. Check real Android and desktop clients separately for bidi, mixed numbers, long values and wide glyphs. Report any untranslated screen with confidential information removed.
+
+## Messages during administrative work
+
+Keys beginning with `worker.` belong to the short message list carried into an administrative task or an SSH or firewall recovery script. The build emits literal per-language functions. The caller passes only the selected vocabulary with quoted positional values. A scheduled rollback keeps the language selected at the start of the trial. Changing the account preference later leaves existing trial files unchanged. Keep authentication commands, port numbers, file paths and the meaning of the timer warnings intact.
+
+The test suite serializes the English and Persian bundles and checks every message in a separate shell. The combined firewall test also checks the language of both generated helpers. Shell command output, raw status fields and programs such as the timezone wizard keep their native format.

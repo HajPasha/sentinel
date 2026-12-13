@@ -118,7 +118,7 @@ mirror_change() {
             publish_config "$file" "$work/rendered"
         fi
     done
-    (( ${#files[@]} > 0 )) || { echo "No eligible changes." >&2; return 1; }
+    (( ${#files[@]} > 0 )) || { worker_say mirror >&2; return 1; }
     (umask 022; apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=1 update)
 }
 

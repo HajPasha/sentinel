@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # shellcheck source=/dev/null
+source <(python3 scripts/catalog.py)
+# shellcheck source=/dev/null
+source src/core/messages.sh
+# shellcheck source=/dev/null
 source src/modules/users.sh
 # shellcheck source=/dev/null
 source src/core/ssh-guard.sh

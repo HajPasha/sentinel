@@ -108,7 +108,7 @@ updates_change() {
     grep -Fqx 'APT::Periodic::Unattended-Upgrade "1";' <<< "$effective"
     grep -Fqx 'Unattended-Upgrade::Automatic-Reboot "false";' <<< "$effective"
     grep -Eiq '^Unattended-Upgrade::(Allowed-Origins|Origins-Pattern):: .*security' <<< "$effective" ||
-        { echo "No security origin found. Review the distribution configuration." >&2; return 1; }
+        { worker_say origin >&2; return 1; }
     for timer in apt-daily.timer apt-daily-upgrade.timer; do remember_unit "$timer"; done
     recovery=units
     for timer in apt-daily.timer apt-daily-upgrade.timer; do

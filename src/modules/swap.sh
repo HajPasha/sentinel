@@ -24,7 +24,7 @@ check_space() {
 swap_cleanup() {
     if [[ -n $created ]]; then
         if awk -v p="$created" '$1==p {found=1} END {exit !found}' /proc/swaps; then
-            swapoff "$created" || { echo "Retained active file $created" >&2; return 1; }
+            swapoff "$created" || { worker_say swap "$created" >&2; return 1; }
         fi
         rm -f -- "$created"
     fi
@@ -42,7 +42,7 @@ swap_change() {
         available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
         if ! [[ $used =~ ^[0-9]+$ && $available =~ ^[0-9]+$ ]] ||
             (( available <= used + 262144 )); then
-            echo "Old swap inactive or insufficient RAM." >&2; return 1
+            worker_say ram >&2; return 1
         fi
     fi
     save_config /etc/fstab

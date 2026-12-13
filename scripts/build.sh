@@ -18,7 +18,7 @@ trap 'rm -f "$tmp"' EXIT
     echo 'SENTINEL_INI'
     echo '}'
     python3 scripts/catalog.py || exit 1
-    for file in src/locales/{en,fa}.sh src/core/{detection,self-test,dialog,ui,config,recovery,changes,ssh-guard,protection}.sh; do
+    for file in src/locales/{en,fa}.sh src/core/{detection,messages,self-test,dialog,ui,config,recovery,changes,ssh-guard,protection}.sh; do
         printf '\n# %s\n' "$file"
         cat "$file" || exit 1
     done

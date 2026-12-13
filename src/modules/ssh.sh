@@ -24,6 +24,7 @@ write_ssh_helpers() {
     for action in confirm rollback; do
         {
             printf '#!/bin/bash\n'
+            worker_bundle
             declare -f ssh_policy_entry ssh_resume ssh_restore ssh_finish ssh_abort ssh_activate \
                 ssh_settings ssh_validate ssh_listening ssh_refresh fresh_ssh_login ssh_ticks publish_config
             printf 'admin=%q\nfactor=%q\nport=%q\nold_port=%q\n' "$admin" "$factor" "$port" "$old_port"
@@ -39,13 +40,13 @@ ssh_preflight() {
     sudo_member "$admin" || return 1
     valid_ssh_port "$port" || return 1
     [[ $factor == key || $factor == totp ]] || return 1
-    [[ ! -e $pending && ! -L $pending ]] || { echo "An SSH trial is pending." >&2; return 1; }
-    [[ ! -L /var/backups/sentinel/firewall-pending ]] || { echo "Finish the firewall trial first." >&2; return 1; }
+    [[ ! -e $pending && ! -L $pending ]] || { worker_say sshbusy >&2; return 1; }
+    [[ ! -L /var/backups/sentinel/firewall-pending ]] || { worker_say fwbusy >&2; return 1; }
     systemctl is-active --quiet ssh.service
     sshd -t
     current=$(sshd -T)
     old_port=$(awk '$1=="port"{print $2}' <<<"$current" | sort -u)
-    valid_ssh_port "$old_port" || { echo "Multiple SSH ports require manual review." >&2; return 1; }
+    valid_ssh_port "$old_port" || { worker_say multi >&2; return 1; }
     ssh_listening "$old_port"
     managed=no
     if [[ -f $snippet ]]; then
@@ -53,23 +54,23 @@ ssh_preflight() {
         managed=yes
         if grep -Fq 'keyboard-interactive:pam' "$snippet"; then
             if [[ $factor != totp ]] || ! grep -Fxq "Match User $admin" "$snippet"; then
-                echo "Refusing to remove or transfer existing MFA." >&2; return 1
+                worker_say mfa >&2; return 1
             fi
         fi
     fi
     if ! grep -Fxq 'pubkeyauthentication yes' <<<"$current"; then
-        echo "Enable and test public key authentication first." >&2; return 1
+        worker_say key >&2; return 1
     fi
     methods=$(awk '$1=="authenticationmethods"{print $2}' <<<"$current")
-    [[ $methods == any || $methods == publickey ]] || { echo "Custom authentication policy detected." >&2; return 1; }
+    [[ $methods == any || $methods == publickey ]] || { worker_say custom >&2; return 1; }
     if grep -Eiq '^[[:space:]]*(Match|Include[[:space:]]+[^/])' /etc/ssh/sshd_config; then
-        echo "Custom Match or relative includes require manual review." >&2; return 1
+        worker_say match >&2; return 1
     fi
     local conf
     for conf in /etc/ssh/sshd_config.d/*.conf; do
         [[ -f $conf && $conf != "$snippet" ]] || continue
         if grep -Eiq '^[[:space:]]*(Match|Include|AuthenticationMethods)[[:space:]]' "$conf"; then
-            echo "Review custom policy in $conf first." >&2; return 1
+            worker_say policy "$conf" >&2; return 1
         fi
     done
     socket_change=no
@@ -77,16 +78,16 @@ ssh_preflight() {
         for conf in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
             [[ -f $conf && $conf != "$snippet" ]] || continue
             if grep -Eiq '^[[:space:]]*Port[[:space:]=]' "$conf"; then
-                echo "Port explicitly set in $conf. Keep the current port or review it first." >&2
+                worker_say explicit "$conf" >&2
                 return 1
             fi
         done
-        [[ -z $(ss -Hltn "sport = :$port") ]] || { echo "New port is busy." >&2; return 1; }
+        [[ -z $(ss -Hltn "sport = :$port") ]] || { worker_say busy >&2; return 1; }
         if systemctl is-active --quiet ssh.socket; then
             [[ $(systemctl show -p KillMode --value ssh.service) == process ]] || return 1
             listeners=$(ss -Hltn "sport = :$old_port" | awk '{print $4}')
             if grep -Evq '^(\*|0\.0\.0\.0|\[::\]):[0-9]+$' <<<"$listeners"; then
-                echo "Address-specific socket binding requires manual review." >&2; return 1
+                worker_say binding >&2; return 1
             fi
             if [[ -f $socket_file ]]; then grep -Fxq '# Sentinel SSH v1' "$socket_file"; fi
             socket_change=yes
@@ -130,7 +131,7 @@ ssh_begin() {
     if [[ $firewall == allow && $old_port != "$port" ]] && command -v ufw >/dev/null; then
         if ufw status | grep -Fx 'Status: active' >/dev/null; then
             if ufw show added | grep -E "(^|[[:space:]])$port(/tcp)?([[:space:]]|$)" >/dev/null; then
-                echo "Leaving existing UFW rule in place."
+                worker_say leave
             else
                 touch "$work/ufw-added"
                 ufw allow "$port/tcp" comment "$unit"
@@ -142,12 +143,12 @@ ssh_begin() {
     systemctl is-active --quiet "$unit.timer"
     ssh_ticks > "$work/ready"
     trap - EXIT INT TERM HUP
-    echo "Trial active. Backups: $work"
+    worker_say trial "$work"
 }
 
 ssh_admin() {
     local source_code
-    source_code=$(declare -f valid_admin_name sudo_member valid_ssh_port ssh_policy_entry ssh_begin \
+    source_code=$(worker_bundle && declare -f valid_admin_name sudo_member valid_ssh_port ssh_policy_entry ssh_begin \
         ssh_preflight write_ssh_helpers ssh_resume ssh_activate ssh_validate ssh_settings \
         ssh_listening ssh_refresh fresh_ssh_login ssh_ticks ssh_finish ssh_restore ssh_abort \
         save_config publish_config) || return 1
@@ -160,7 +161,7 @@ enroll_totp() {
         { notice "Synchronize the server clock before enrollment."; return 1; }
     ensure_tool google-authenticator libpam-google-authenticator || return 1
     if ! admin_run runuser -u "$name" -- test -e "$home/.google_authenticator"; then
-        echo "Enroll on this private terminal. Store recovery codes offline. Never share them."
+        worker_say enroll
         admin_run runuser -u "$name" -- google-authenticator -t -d -r 3 -R 30 -w 3 || return 1
     fi
     admin_run runuser -u "$name" -- grep -q '^" TOTP_AUTH' "$home/.google_authenticator"

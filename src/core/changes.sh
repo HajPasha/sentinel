@@ -13,6 +13,7 @@ change_script() {
         mirror) funcs='mirror_change render_sources known_mirrors' ;;
         *) return 1 ;;
     esac
+    worker_bundle || return 1
     # shellcheck disable=SC2086
     declare -f seal_settings recovery_digest change_start change_exit save_config publish_config $funcs
 }
@@ -34,10 +35,10 @@ change_start() {
     export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
     umask 077
     exec 9>/run/sentinel.lock
-    flock -n 9 || { echo "Another Sentinel change is running." >&2; exit 1; }
+    flock -n 9 || { worker_say locked >&2; exit 1; }
     install -d -m 700 /var/backups/sentinel
     work=$(mktemp -d "/var/backups/sentinel/$(date -u +%Y%m%dT%H%M%SZ)-$1.XXXXXX")
-    echo "Backup: $work"
+    worker_say backup "$work"
     files=()
     temporary=''
     applied=0
@@ -80,10 +81,10 @@ change_exit() {
     set +e
     if [[ -n $temporary ]]; then rm -f -- "$temporary"; fi
     if (( applied )); then echo verified > "$work/status"; return 0; fi
-    echo "Restoring changed settings from $work" >&2
+    worker_say restore "$work" >&2
     for ((i=${#files[@]}-1;i>=0;i--)); do
         if [[ -f $work/$i ]]; then
-            cp -a -- "$work/$i" "${files[i]}" || echo "Restore failed: ${files[i]}" >&2
+            cp -a -- "$work/$i" "${files[i]}" || worker_say failed "${files[i]}" >&2
         else
             rm -f -- "${files[i]}"
         fi
